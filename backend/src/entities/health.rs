@@ -4,11 +4,16 @@ use utoipa::ToSchema;
 
 #[derive(Debug, Serialize, Deserialize, ToSchema)]
 pub struct LivenessResponse {
-    pub status: String, // "ok" | "error"
+    /// 常に "ok"
+    #[schema(example = "ok")]
+    pub status: String, // "ok"
 }
 
 #[derive(Debug, Serialize, Deserialize, ToSchema)]
 pub struct ReadinessResponse {
-    pub status: String,                  // "ok" | "degraded"
+    /// "ok" または "degraded"
+    #[schema(example = "ok")]
+    pub status: String, // "ok" | "degraded"
+    /// 依存コンポーネントの状態。キーは "database"、値は "ok" または "error"
     pub checks: HashMap<String, String>, // "database" -> "ok" | "error"
 }

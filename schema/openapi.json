@@ -14,16 +14,39 @@
     "version": "0.1.0"
   },
   "paths": {
-    "/ema": {
+    "/api/ema": {
       "get": {
         "tags": [
           "ema"
         ],
         "summary": "一覧取得",
         "operationId": "list",
+        "parameters": [
+          {
+            "name": "ema_user_id",
+            "in": "cookie",
+            "description": "ユーザー識別子。未送信または UUID として不正な場合はサーバーが新規発行する。is_mine の判定に使う",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid"
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Get All List Success",
+            "description": "Get All List Success。created_at の降順、最大 100 件",
+            "headers": {
+              "set-cookie": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "ema_user_id が無い、または UUID として不正な場合に発行される"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -36,10 +59,40 @@
             }
           },
           "429": {
-            "description": "Too Many Requests"
+            "description": "Too Many Requests。X-Forwarded-For が解釈できた場合、同一 IP からの読み込みは 1 秒に 1 回まで",
+            "headers": {
+              "set-cookie": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "ema_user_id が無い、または UUID として不正な場合に発行される"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           },
           "500": {
-            "description": "Internal Server Error"
+            "description": "Internal Server Error",
+            "headers": {
+              "set-cookie": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "ema_user_id が無い、または UUID として不正な場合に発行される"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       },
@@ -49,6 +102,21 @@
         ],
         "summary": "絵馬投稿・更新",
         "operationId": "upsert",
+        "parameters": [
+          {
+            "name": "ema_user_id",
+            "in": "cookie",
+            "description": "ユーザー識別子。未送信または UUID として不正な場合はサーバーが新規発行する",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -62,6 +130,14 @@
         "responses": {
           "200": {
             "description": "Upsert Success",
+            "headers": {
+              "set-cookie": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "ema_user_id が無い、または UUID として不正な場合に発行される"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -71,27 +147,155 @@
             }
           },
           "400": {
-            "description": "Bad Request"
+            "description": "Bad Request。文字数超過時は application/json の ErrorResponse。JSON 構文エラー時は text/plain",
+            "headers": {
+              "set-cookie": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "ema_user_id が無い、または UUID として不正な場合に発行される"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload Too Large。リクエストボディが上限を超えた場合。text/plain",
+            "headers": {
+              "set-cookie": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "ema_user_id が無い、または UUID として不正な場合に発行される"
+              }
+            },
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type。Content-Type が application/json でない場合。text/plain",
+            "headers": {
+              "set-cookie": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "ema_user_id が無い、または UUID として不正な場合に発行される"
+              }
+            },
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity。JSON の形が CreateEmaRequest に合わない場合。text/plain",
+            "headers": {
+              "set-cookie": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "ema_user_id が無い、または UUID として不正な場合に発行される"
+              }
+            },
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "429": {
-            "description": "Too Many Requests"
+            "description": "Too Many Requests。X-Forwarded-For が解釈できた場合、同一 IP からの書き込みは 3 秒に 1 回まで",
+            "headers": {
+              "set-cookie": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "ema_user_id が無い、または UUID として不正な場合に発行される"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           },
           "500": {
-            "description": "Internal Server Error"
+            "description": "Internal Server Error",
+            "headers": {
+              "set-cookie": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "ema_user_id が無い、または UUID として不正な場合に発行される"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }
     },
-    "/ema/{id}": {
+    "/api/ema/me": {
       "get": {
         "tags": [
           "ema"
         ],
         "summary": "個別取得",
+        "description": "Cookie `ema_user_id` で特定した、リクエスト元ユーザー自身の絵馬を返す。",
         "operationId": "get",
+        "parameters": [
+          {
+            "name": "ema_user_id",
+            "in": "cookie",
+            "description": "ユーザー識別子。未送信または UUID として不正な場合はサーバーが新規発行する",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Get Success",
+            "headers": {
+              "set-cookie": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "ema_user_id が無い、または UUID として不正な場合に発行される"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -100,11 +304,59 @@
               }
             }
           },
+          "404": {
+            "description": "Not Found",
+            "headers": {
+              "set-cookie": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "ema_user_id が無い、または UUID として不正な場合に発行される"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "429": {
-            "description": "Too Many Requests"
+            "description": "Too Many Requests。X-Forwarded-For が解釈できた場合、同一 IP からの読み込みは 1 秒に 1 回まで",
+            "headers": {
+              "set-cookie": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "ema_user_id が無い、または UUID として不正な場合に発行される"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           },
           "500": {
-            "description": "Internal Server Error"
+            "description": "Internal Server Error",
+            "headers": {
+              "set-cookie": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "ema_user_id が無い、または UUID として不正な場合に発行される"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       },
@@ -113,19 +365,88 @@
           "ema"
         ],
         "summary": "削除",
+        "description": "Cookie `ema_user_id` で特定した、リクエスト元ユーザー自身の絵馬を削除する。",
         "operationId": "delete",
+        "parameters": [
+          {
+            "name": "ema_user_id",
+            "in": "cookie",
+            "description": "ユーザー識別子。未送信または UUID として不正な場合はサーバーが新規発行する",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid"
+            }
+          }
+        ],
         "responses": {
           "204": {
-            "description": "Delete Success"
+            "description": "Delete Success",
+            "headers": {
+              "set-cookie": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "ema_user_id が無い、または UUID として不正な場合に発行される"
+              }
+            }
           },
           "404": {
-            "description": "Not Found"
+            "description": "Not Found",
+            "headers": {
+              "set-cookie": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "ema_user_id が無い、または UUID として不正な場合に発行される"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           },
           "429": {
-            "description": "Too Many Requests"
+            "description": "Too Many Requests。X-Forwarded-For が解釈できた場合、同一 IP からの書き込みは 3 秒に 1 回まで",
+            "headers": {
+              "set-cookie": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "ema_user_id が無い、または UUID として不正な場合に発行される"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           },
           "500": {
-            "description": "Internal Server Error"
+            "description": "Internal Server Error",
+            "headers": {
+              "set-cookie": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "ema_user_id が無い、または UUID として不正な場合に発行される"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -168,6 +489,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Readiness Check Failed。依存先が利用できない場合。body は ReadinessResponse",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadinessResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -184,10 +515,14 @@
         ],
         "properties": {
           "content": {
-            "type": "string"
+            "type": "string",
+            "description": "絵馬の内容。最大50文字",
+            "maxLength": 50
           },
           "user_name": {
-            "type": "string"
+            "type": "string",
+            "description": "表示名。最大20文字",
+            "maxLength": 20
           }
         }
       },
@@ -210,13 +545,26 @@
             "format": "date-time"
           },
           "is_mine": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "リクエスト元ユーザー自身の絵馬なら true"
           },
           "updated_at": {
             "type": "string",
             "format": "date-time"
           },
           "user_name": {
+            "type": "string"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "description": "AppError が返す JSON エラーボディ",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
             "type": "string"
           }
         }
@@ -228,7 +576,9 @@
         ],
         "properties": {
           "status": {
-            "type": "string"
+            "type": "string",
+            "description": "常に \"ok\"",
+            "example": "ok"
           }
         }
       },
@@ -241,6 +591,7 @@
         "properties": {
           "checks": {
             "type": "object",
+            "description": "依存コンポーネントの状態。キーは \"database\"、値は \"ok\" または \"error\"",
             "additionalProperties": {
               "type": "string"
             },
@@ -249,7 +600,9 @@
             }
           },
           "status": {
-            "type": "string"
+            "type": "string",
+            "description": "\"ok\" または \"degraded\"",
+            "example": "ok"
           }
         }
       }

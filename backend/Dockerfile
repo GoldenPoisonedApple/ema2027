@@ -67,7 +67,8 @@ EXPOSE 8080
 
 # ソースコードはホストからバインドマウントすることを想定
 # ホットリロードで起動
-CMD ["cargo", "watch", "-x", "run"]	
+# 初回起動時にテーブルが無いとコンパイルエラーとなるのを防ぐために先に sqlx migrate run を実行
+CMD ["sh", "-c", "sqlx migrate run && cargo watch -x run"]
 
 # ---------------------------------------------------
 # Builder Stage: 本番用ビルド
