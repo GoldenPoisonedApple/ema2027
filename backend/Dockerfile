@@ -55,8 +55,7 @@ RUN rustup component add rustfmt clippy
 RUN cargo install --locked cargo-deny cargo-watch
 
 # # SQLx CLI: データベースマイグレーション用
-# # 0.9が出てMSRVが上がってしまったので指定
-# RUN cargo install --locked sqlx-cli@0.8.6 --no-default-features --features postgres
+RUN cargo install --locked sqlx-cli --no-default-features --features postgres
 
 # 依存関係取得
 COPY --from=planner /app/recipe.json recipe.json

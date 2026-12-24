@@ -44,6 +44,27 @@ ci:
 	cargo fmt --all -- --check
 
 
+# ------------------------------
+# Migration
+# ------------------------------
+# マイグレーションファイルの作成
+# 使用法: make migrate-add NAME=create_users_table
+migrate-add:
+	sqlx migrate add -r $(NAME)
+
+# マイグレーションの適用
+migrate:
+	sqlx migrate run
+
+# マイグレーションの取り消し
+migrate-revert:
+	sqlx migrate revert
+
+# マイグレーション状態の確認
+migrate-info:
+	sqlx migrate info
+
+
 # ---------------------------
 # アプリケーション関連
 # ---------------------------
