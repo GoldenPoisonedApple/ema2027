@@ -1,0 +1,19 @@
+services:
+  frontend:
+    init: true  # ゾンビプロセスを防ぐ
+    networks:
+      - frontend
+
+  backend:
+    init: true  # ゾンビプロセスを防ぐ
+    environment:
+      - TZ=Asia/Tokyo
+    networks:
+      - frontend
+      - backend
+
+networks:
+  frontend: # frontend - backend
+  backend:  # backend - db等
+  cf_tunnel_net:
+    external: true

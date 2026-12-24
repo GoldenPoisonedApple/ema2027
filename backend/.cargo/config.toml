@@ -1,0 +1,11 @@
+# 自己同梱 lld が既定のため、mold を使う前に無効化する
+# target: x86_64
+# clang: コンパイラ moldと相性がいい
+# mold: リンカー 高速
+# lldリンカ出は無くてmoldを使うように設定
+[target.x86_64-unknown-linux-gnu]
+linker = "clang"
+rustflags = [
+	"-C", "linker-features=-lld",
+	"-C", "link-arg=-fuse-ld=mold",
+]

@@ -1,0 +1,19 @@
+services:
+  frontend:
+    restart: unless-stopped
+    build:
+      context: ./frontend
+      target: prod
+    networks:
+      - cf_tunnel_net
+
+
+  backend:
+    restart: unless-stopped
+    build:
+      context: ./backend
+      target: prod
+    environment:
+      - LOG_LEVEL=info  # ログレベルinfo(default)
+
+

@@ -1,0 +1,15 @@
+{
+  "name": "frontend",
+  "dockerComposeFile": [
+		"../../compose.base.yaml",
+		"../../compose.dev.yaml"
+	],
+  "service": "frontend",
+  "workspaceFolder": "/app",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+      ]
+    }
+  }
+}

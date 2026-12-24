@@ -1,0 +1,24 @@
+{
+  "name": "backend",
+  "dockerComposeFile": [
+		"../../compose.base.yaml",
+		"../../compose.dev.yaml"
+	],
+  "service": "backend",
+  "workspaceFolder": "/app",
+  "remoteEnv": {
+    "PATH": "/usr/local/cargo/bin:/usr/local/rustup/bin:${containerEnv:PATH}"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "rust-lang.rust-analyzer",
+        "tamasfe.even-better-toml",
+		"mhutchie.git-graph",
+		"esbenp.prettier-vscode",
+		"github.vscode-github-actions"
+
+      ]
+    }
+  }
+}
