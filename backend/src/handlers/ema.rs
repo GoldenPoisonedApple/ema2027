@@ -37,13 +37,7 @@ pub async fn upsert<R: EmaRepositoryTrait>(
         )
         .await?;
 
-    let response = EmaResponse {
-        user_name: ema.user_name,
-        content: ema.content,
-        created_at: ema.created_at,
-        updated_at: ema.updated_at,
-        is_mine: true,
-    };
+    let response = ema.to_response(true);
 
     Ok((StatusCode::OK, Json(response)))
 }

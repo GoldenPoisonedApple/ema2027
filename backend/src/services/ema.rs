@@ -1,10 +1,11 @@
-use crate::entities::ema::Ema;
+use crate::entities::ema::{Ema, EmaUserName, EmaContent};
 use crate::error::AppError;
 use crate::repositories::ema::EmaRepositoryTrait;
 use moka::future::Cache;
 use sqlx::types::ipnetwork::IpNetwork;
 use std::net::IpAddr;
 use std::time::Duration;
+use time::OffsetDateTime;
 use uuid::Uuid;
 
 /// ビジネスロジックを担当するサービス
@@ -64,28 +65,20 @@ impl<R: EmaRepositoryTrait> EmaService<R> {
         user_agent: Option<String>,
         accept_language: Option<String>,
     ) -> Result<Ema, AppError> {
-        // validate DBのCHECK制約もありはするが
-        if content.chars().count() > 50 {
-            return Err(AppError::Validation(
-                "Content must be 50 chars or less".to_string(),
-            ));
-        }
-        if user_name.chars().count() > 20 {
-            return Err(AppError::Validation(
-                "User name must be 30 chars or less".to_string(),
-            ));
-        }
-
-        // Repositoryの呼び出し。
+        // Repositoryの呼び出し
         let ema = self
             .repository
             .upsert(
-                user_id,
-                user_name,
-                content,
-                ip_address,
-                user_agent,
-                accept_language,
+                Ema {
+                    user_id,
+                    user_name: EmaUserName::try_new(user_name)?,
+                    content: EmaContent::try_new(content)?,
+                    ip_address,
+                    user_agent,
+                    accept_language,
+                    created_at: OffsetDateTime::now_utc(),
+                    updated_at: OffsetDateTime::now_utc(),
+                }
             )
             .await?;
         Ok(ema)

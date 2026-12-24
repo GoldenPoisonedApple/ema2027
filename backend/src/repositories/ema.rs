@@ -1,23 +1,16 @@
-use crate::entities::ema::Ema;
 use async_trait::async_trait;
 use sqlx::PgPool;
-use sqlx::types::ipnetwork::IpNetwork;
 use uuid::Uuid;
+
+use crate::entities::ema::{Ema, EmaRow};
+use crate::error::AppError;
 
 #[async_trait] // 非同期関数を含むトレイト用のマクロ
 pub trait EmaRepositoryTrait: Send + Sync {
-    async fn upsert(
-        &self,
-        user_id: Uuid,
-        user_name: String,
-        content: String,
-        ip_address: Option<IpNetwork>,
-        user_agent: Option<String>,
-        accept_language: Option<String>,
-    ) -> Result<Ema, sqlx::Error>;
-    async fn find_by_id(&self, user_id: Uuid) -> Result<Option<Ema>, sqlx::Error>;
-    async fn find_all(&self) -> Result<Vec<Ema>, sqlx::Error>;
-    async fn delete(&self, user_id: Uuid) -> Result<u64, sqlx::Error>;
+    async fn upsert(&self, ema: Ema) -> Result<Ema, AppError>;
+    async fn find_by_id(&self, user_id: Uuid) -> Result<Option<Ema>, AppError>;
+    async fn find_all(&self) -> Result<Vec<Ema>, AppError>;
+    async fn delete(&self, user_id: Uuid) -> Result<u64, AppError>;
 }
 
 /// Emaテーブルへのアクセスを担当するリポジトリ
@@ -48,81 +41,80 @@ impl EmaRepositoryTrait for EmaRepository {
     ///
     /// # 戻り値
     /// * `Ok(Ema)` - DBにより生成されたタイムスタンプを含む完全なモデル
-    async fn upsert(
-        &self,
-        user_id: Uuid,
-        user_name: String,
-        content: String,
-        ip_address: Option<IpNetwork>,
-        user_agent: Option<String>,
-        accept_language: Option<String>,
-    ) -> Result<Ema, sqlx::Error> {
+    async fn upsert(&self, ema: Ema) -> Result<Ema, AppError> {
         // query_as! マクロ:
         // コンパイル時にSQL構文と、戻り値(Ema構造体)の型整合性をチェックする。
         // フィールド名とカラム名が完全に一致している必要がある。
         sqlx::query_as!(
-      Ema,
-      r#"
-						INSERT INTO ema (user_id, user_name, content, ip_address, user_agent, accept_language, updated_at)
-						VALUES ($1, $2, $3, $4, $5, $6, NOW())
-						ON CONFLICT (user_id)
-						DO UPDATE SET	-- 重複時は内容を上書き
-								user_name = EXCLUDED.user_name,
-								content = EXCLUDED.content,
-								ip_address = EXCLUDED.ip_address,
-								user_agent = EXCLUDED.user_agent,
-								accept_language = EXCLUDED.accept_language,
-								updated_at = NOW()
-						RETURNING user_id, user_name, content, ip_address, user_agent, accept_language, created_at, updated_at
-						"#,
-      user_id,
-      user_name,
-      content,
-      ip_address,
-      user_agent,
-      accept_language
-    )
-    .fetch_one(&self.pool)
-    .await
+        EmaRow,
+        r#"
+            INSERT INTO ema (user_id, user_name, content, ip_address, user_agent, accept_language, updated_at)
+            VALUES ($1, $2, $3, $4, $5, $6, NOW())
+            ON CONFLICT (user_id)
+            DO UPDATE SET	-- 重複時は内容を上書き
+                    user_name = EXCLUDED.user_name,
+                    content = EXCLUDED.content,
+                    ip_address = EXCLUDED.ip_address,
+                    user_agent = EXCLUDED.user_agent,
+                    accept_language = EXCLUDED.accept_language,
+                    updated_at = NOW()
+            RETURNING user_id, user_name, content, ip_address, user_agent, accept_language, created_at, updated_at
+            "#,
+        ema.user_id,
+        ema.user_name.to_string(),
+        ema.content.to_string(),
+        ema.ip_address,
+        ema.user_agent,
+        ema.accept_language
+        )
+        .fetch_one(&self.pool)
+        .await?
+        .try_into()
     }
 
     /// IDによる検索 (SELECT)
     ///
     /// 戻り値Option<Ema>
-    async fn find_by_id(&self, user_id: Uuid) -> Result<Option<Ema>, sqlx::Error> {
+    async fn find_by_id(&self, user_id: Uuid) -> Result<Option<Ema>, AppError> {
         sqlx::query_as!(
-      Ema,
-      r#"
-						SELECT user_id, user_name, content, NULL::inet AS ip_address, NULL::text AS user_agent, NULL::varchar AS accept_language, created_at, updated_at
-						FROM ema
-						WHERE user_id = $1
-						"#,
-      user_id
-    )
-    .fetch_optional(&self.pool)
-    .await
+        EmaRow,
+        r#"
+            SELECT user_id, user_name, content, NULL::inet AS ip_address, NULL::text AS user_agent, NULL::varchar AS accept_language, created_at, updated_at
+            FROM ema
+            WHERE user_id = $1
+            "#,
+        user_id
+        )
+        .fetch_optional(&self.pool)
+        .await?
+        .map(|row| row.try_into())      // Option<EmaRow> -> Option<Result<Ema, AppError>>
+        // transpose: Option<Result<T, E>> -> Result<Option<T>, E>
+        .transpose()                            // Option<Result<Ema, AppError>> -> Result<Option<Ema>, AppError>
     }
 
     /// 全件取得 (一覧表示用)
     ///
     /// 作成日時の新しい順（降順）で取得する。
-    async fn find_all(&self) -> Result<Vec<Ema>, sqlx::Error> {
+    async fn find_all(&self) -> Result<Vec<Ema>, AppError> {
         sqlx::query_as!(
-      Ema,
-      r#"
+        EmaRow,
+        r#"
             SELECT user_id, user_name, content, NULL::inet AS ip_address, NULL::text AS user_agent, NULL::varchar AS accept_language, created_at, updated_at
             FROM ema
             ORDER BY created_at DESC
             LIMIT 100 -- 安全のため上限を設定（必要に応じてページネーションに変更）
             "#
-    )
-    .fetch_all(&self.pool)
-    .await
+        )
+        .fetch_all(&self.pool)
+        .await?
+        .into_iter()
+        .map(|row| row.try_into())
+        .collect()
     }
 
     /// 削除
     /// 戻り値は影響を受けた行数
-    async fn delete(&self, user_id: Uuid) -> Result<u64, sqlx::Error> {
+    async fn delete(&self, user_id: Uuid) -> Result<u64, AppError> {
         let result = sqlx::query!(
             r#"
 			DELETE FROM ema
