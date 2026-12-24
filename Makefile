@@ -49,7 +49,8 @@ backshell:
 # ------------------------------
 # OpenAPI
 # ------------------------------
-# JSONファイル生成
-.PHONY: generate-openapi
-generate-openapi:
+# OpenAPI反映
+.PHONY: openapi
+openapi:
 	docker compose $(COMPOSE_DEV) exec backend make generate-openapi
+	docker compose $(COMPOSE_DEV) exec frontend make openapi
