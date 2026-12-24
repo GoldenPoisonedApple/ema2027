@@ -1,10 +1,11 @@
 use axum::{Json, extract::State, http::StatusCode, response::IntoResponse};
 use sqlx::types::ipnetwork::IpNetwork;
+use std::sync::Arc;
 
 use crate::{
     entities::ema::{CreateEmaRequest, EmaResponse},
     error::AppError,
-    extractors::{AcceptLanguage, AuthUser, ClientIp, UserAgent},
+    handlers::extractors::{AcceptLanguage, AuthUser, ClientIp, UserAgent},
     repositories::ema::EmaRepositoryTrait,
     services::ema::EmaService,
 };
@@ -13,7 +14,7 @@ use crate::{
 
 /// 絵馬投稿・更新
 pub async fn upsert<R: EmaRepositoryTrait>(
-    State(service): State<EmaService<R>>, // State(service): Stateのserviceだけ取り出す
+    State(service): State<Arc<EmaService<R>>>, // State(service): Stateのserviceだけ取り出す
     auth_user: AuthUser,
     ClientIp(ip): ClientIp,
     UserAgent(user_agent): UserAgent,
@@ -44,7 +45,7 @@ pub async fn upsert<R: EmaRepositoryTrait>(
 
 /// 一覧取得
 pub async fn list<R: EmaRepositoryTrait>(
-    State(service): State<EmaService<R>>,
+    State(service): State<Arc<EmaService<R>>>,
     auth_user: AuthUser,
     ClientIp(ip): ClientIp,
 ) -> Result<impl IntoResponse, AppError> {
@@ -67,7 +68,7 @@ pub async fn list<R: EmaRepositoryTrait>(
 
 /// 個別取得
 pub async fn get<R: EmaRepositoryTrait>(
-    State(service): State<EmaService<R>>,
+    State(service): State<Arc<EmaService<R>>>,
     auth_user: AuthUser,
     ClientIp(ip): ClientIp,
 ) -> Result<impl IntoResponse, AppError> {
@@ -85,7 +86,7 @@ pub async fn get<R: EmaRepositoryTrait>(
 
 /// 削除
 pub async fn delete<R: EmaRepositoryTrait>(
-    State(service): State<EmaService<R>>,
+    State(service): State<Arc<EmaService<R>>>,
     auth_user: AuthUser,
     ClientIp(ip): ClientIp,
 ) -> Result<impl IntoResponse, AppError> {

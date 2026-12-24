@@ -1,4 +1,4 @@
-use crate::entities::ema::{Ema, EmaUserName, EmaContent};
+use crate::entities::ema::{Ema, EmaContent, EmaUserName};
 use crate::error::AppError;
 use crate::repositories::ema::EmaRepositoryTrait;
 use moka::future::Cache;
@@ -68,18 +68,16 @@ impl<R: EmaRepositoryTrait> EmaService<R> {
         // Repositoryの呼び出し
         let ema = self
             .repository
-            .upsert(
-                Ema {
-                    user_id,
-                    user_name: EmaUserName::try_new(user_name)?,
-                    content: EmaContent::try_new(content)?,
-                    ip_address,
-                    user_agent,
-                    accept_language,
-                    created_at: OffsetDateTime::now_utc(),
-                    updated_at: OffsetDateTime::now_utc(),
-                }
-            )
+            .upsert(Ema {
+                user_id,
+                user_name: EmaUserName::try_new(user_name)?,
+                content: EmaContent::try_new(content)?,
+                ip_address,
+                user_agent,
+                accept_language,
+                created_at: OffsetDateTime::now_utc(),
+                updated_at: OffsetDateTime::now_utc(),
+            })
             .await?;
         Ok(ema)
     }

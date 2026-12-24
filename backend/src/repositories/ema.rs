@@ -89,7 +89,7 @@ impl EmaRepositoryTrait for EmaRepository {
         .await?
         .map(|row| row.try_into())      // Option<EmaRow> -> Option<Result<Ema, AppError>>
         // transpose: Option<Result<T, E>> -> Result<Option<T>, E>
-        .transpose()                            // Option<Result<Ema, AppError>> -> Result<Option<Ema>, AppError>
+        .transpose() // Option<Result<Ema, AppError>> -> Result<Option<Ema>, AppError>
     }
 
     /// 全件取得 (一覧表示用)

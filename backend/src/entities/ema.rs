@@ -1,7 +1,7 @@
-use std::ops::Deref;
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
 use sqlx::types::ipnetwork::IpNetwork;
+use std::ops::Deref;
 use time::OffsetDateTime;
 use uuid::Uuid;
 
@@ -12,11 +12,13 @@ use crate::error::AppError;
 pub struct EmaUserName(String);
 impl EmaUserName {
     pub const MAX_LENGTH: usize = 20;
+
     pub fn try_new(value: String) -> Result<Self, AppError> {
         if value.chars().count() > Self::MAX_LENGTH {
-            return Err(AppError::Validation(
-                format!("User name must be {} chars or less", Self::MAX_LENGTH),
-            ));
+            return Err(AppError::Validation(format!(
+                "User name must be {} chars or less",
+                Self::MAX_LENGTH
+            )));
         }
         Ok(Self(value))
     }
@@ -36,11 +38,13 @@ impl Deref for EmaUserName {
 pub struct EmaContent(String);
 impl EmaContent {
     pub const MAX_LENGTH: usize = 50;
+
     pub fn try_new(value: String) -> Result<Self, AppError> {
         if value.chars().count() > Self::MAX_LENGTH {
-            return Err(AppError::Validation(
-                format!("Content must be {} chars or less", Self::MAX_LENGTH),
-            ));
+            return Err(AppError::Validation(format!(
+                "Content must be {} chars or less",
+                Self::MAX_LENGTH
+            )));
         }
         Ok(Self(value))
     }
@@ -52,7 +56,6 @@ impl Deref for EmaContent {
         &self.0
     }
 }
-
 
 /**
  * 絵馬データ
