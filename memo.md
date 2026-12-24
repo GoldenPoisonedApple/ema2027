@@ -1,4 +1,6 @@
 # ToDO
+テストはある程度ちゃんとやる
+moka 「同じデータを何度も取得・計算しない」ために使用らしい 使えそうだな
 
 
 healthchackつけたいね
@@ -47,3 +49,12 @@ curl backend:8080
 
 backend
 cargo deny init
+
+
+
+# バックエンド
+tracing-subscriber の features = ["env-filter"] によって RUST_LOG環境変数でログレベルを制御
+
+
+
+

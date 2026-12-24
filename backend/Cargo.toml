@@ -13,6 +13,25 @@ mimalloc = "3.7.3"
 # 非同期処理
 axum = "0.8.9"
 tokio = { version = "1.55.0", features = ["full"] }
+async-trait = "0.1.92"
+# DB接続
+sqlx = { version = "0.9.1", features = ["runtime-tokio", "ipnetwork", "postgres", "time", "uuid"] }
+# JSONシリアライズ
+serde = "1.0.230"
+serde_json = "1.0.157"
+# UUID
+uuid = { version = "1.30.0", features = ["serde"] }
+# 日時処理
+time = { version = "0.3.55", features = ["serde-human-readable"] }
+# インメモリキャッシュ
+moka = { version = "0.12.16", features = ["future"] }
+# エラー処理
+thiserror = "2.0.24"
+# ログ
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
+# Cookie
+tower-cookies = "0.11.0"
 
 
 # cargo build --releaseには含まれない
