@@ -46,7 +46,7 @@ where
         }
 
         // 3. クッキーがない (または不正) 場合: 新規発行
-        let new_id = Uuid::new_v4();
+        let new_id = Uuid::now_v7();
         let mut cookie = Cookie::new(COOKIE_NAME, new_id.to_string());
 
         // クッキーのセキュリティ設定
@@ -123,14 +123,6 @@ where
     }
 }
 
-
-
-
-
-
-
-
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -180,7 +172,7 @@ mod tests {
     #[tokio::test]
     async fn auth_user_reuses_valid_cookie_id() {
         // Arrange
-        let existing_id = Uuid::new_v4();
+        let existing_id = Uuid::now_v7();
         let (mut parts, cookies) = parts_with_cookies(Some(&existing_id.to_string()));
         // Act
         let user = extract_auth_user(&mut parts)

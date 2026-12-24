@@ -140,7 +140,7 @@ mod tests {
         // Arrange
         let repository = EmaRepository::new(pool);
         let ema = Ema {
-            user_id: Uuid::new_v4(),
+            user_id: Uuid::now_v7(),
             user_name: EmaUserName::try_new("test".to_string()).unwrap(),
             content: EmaContent::try_new("test".to_string()).unwrap(),
             ip_address: None,
@@ -163,7 +163,7 @@ mod tests {
         // Arrange
         let repository = EmaRepository::new(pool);
         let mut ema = Ema {
-            user_id: Uuid::new_v4(),
+            user_id: Uuid::now_v7(),
             user_name: EmaUserName::try_new("test".to_string()).unwrap(),
             content: EmaContent::try_new("test".to_string()).unwrap(),
             ip_address: None,
@@ -192,7 +192,7 @@ mod tests {
         // Arrange
         let repository = EmaRepository::new(pool);
         let ema = Ema {
-            user_id: Uuid::new_v4(),
+            user_id: Uuid::now_v7(),
             user_name: EmaUserName::try_new("test".to_string()).unwrap(),
             content: EmaContent::try_new("test".to_string()).unwrap(),
             ip_address: None,
@@ -216,7 +216,7 @@ mod tests {
         // Arrange
         let repository = EmaRepository::new(pool);
         let mut ema = Ema {
-            user_id: Uuid::new_v4(),
+            user_id: Uuid::now_v7(),
             user_name: EmaUserName::try_new("test".to_string()).unwrap(),
             content: EmaContent::try_new("test".to_string()).unwrap(),
             ip_address: None,
@@ -226,7 +226,7 @@ mod tests {
             updated_at: OffsetDateTime::now_utc(),
         };
         let _ = repository.upsert(ema.clone()).await;
-        ema.user_id = Uuid::new_v4();
+        ema.user_id = Uuid::now_v7();
         let _ = repository.upsert(ema.clone()).await;
         // Act
         let result = repository.find_all().await;
@@ -240,7 +240,7 @@ mod tests {
         // Arrange
         let repository = EmaRepository::new(pool);
         let mut ema = Ema {
-            user_id: Uuid::new_v4(),
+            user_id: Uuid::now_v7(),
             user_name: EmaUserName::try_new("test".to_string()).unwrap(),
             content: EmaContent::try_new("test".to_string()).unwrap(),
             ip_address: None,
@@ -250,7 +250,7 @@ mod tests {
             updated_at: OffsetDateTime::now_utc(),
         };
         let _ = repository.upsert(ema.clone()).await;
-        ema.user_id = Uuid::new_v4();
+        ema.user_id = Uuid::now_v7();
         let _ = repository.upsert(ema.clone()).await;
         // Act
         let result = repository.delete(ema.user_id).await;
@@ -267,7 +267,7 @@ mod tests {
         // Arrange
         let repository = EmaRepository::new(pool);
         let mut ema = Ema {
-            user_id: Uuid::new_v4(),
+            user_id: Uuid::now_v7(),
             user_name: EmaUserName::try_new("test".to_string()).unwrap(),
             content: EmaContent::try_new("test".to_string()).unwrap(),
             ip_address: None,
@@ -277,7 +277,7 @@ mod tests {
             updated_at: OffsetDateTime::now_utc(),
         };
         let _ = repository.upsert(ema.clone()).await;
-        ema.user_id = Uuid::new_v4();
+        ema.user_id = Uuid::now_v7();
         // Act
         let result = repository.delete(ema.user_id).await;
         // Assert

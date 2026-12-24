@@ -3,6 +3,7 @@ use sqlx::FromRow;
 use sqlx::types::ipnetwork::IpNetwork;
 use std::ops::Deref;
 use time::OffsetDateTime;
+use utoipa::ToSchema;
 use uuid::Uuid;
 
 use crate::error::AppError;
@@ -113,14 +114,14 @@ impl TryFrom<EmaRow> for Ema {
 }
 
 /// フロントから受け取る絵馬作成・更新用のリクエストボディ
-#[derive(Deserialize)]
+#[derive(Deserialize, ToSchema)]
 pub struct CreateEmaRequest {
     pub user_name: String,
     pub content: String,
 }
 
 /// APIレスポンス用のDTO
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, ToSchema)]
 pub struct EmaResponse {
     pub user_name: String,
     pub content: String,
@@ -153,7 +154,7 @@ mod tests {
     fn test_ema_try_from_ema_row_success() {
         // Arrange
         let ema_row = EmaRow {
-            user_id: Uuid::new_v4(),
+            user_id: Uuid::now_v7(),
             user_name: "a".repeat(MAX_USER_NAME_LENGTH),
             content: "a".repeat(MAX_CONTENT_LENGTH),
             ip_address: None,
@@ -173,7 +174,7 @@ mod tests {
     fn test_ema_try_from_ema_row_failure_return_validation_error() {
         // Arrange
         let ema_row = EmaRow {
-            user_id: Uuid::new_v4(),
+            user_id: Uuid::now_v7(),
             user_name: "a".repeat(MAX_USER_NAME_LENGTH + 1),
             content: "a".repeat(MAX_CONTENT_LENGTH + 1),
             ip_address: None,

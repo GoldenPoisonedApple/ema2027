@@ -4,6 +4,13 @@ use crate::state::HealthState;
 use axum::{Json, extract::State, http::StatusCode};
 
 /// ライブネスチェック
+#[utoipa::path(
+    get,
+    path = "/health/live",
+    responses(
+        (status = 200, description = "Liveness Check Success", body = LivenessResponse),
+    )
+)]
 pub async fn liveness() -> (StatusCode, Json<LivenessResponse>) {
     (
         StatusCode::OK,
@@ -14,6 +21,13 @@ pub async fn liveness() -> (StatusCode, Json<LivenessResponse>) {
 }
 
 /// リーディネスチェック
+#[utoipa::path(
+    get,
+    path = "/health/ready",
+    responses(
+        (status = 200, description = "Readiness Check Success", body = ReadinessResponse),
+    )
+)]
 pub async fn readiness(
     State(health_state): State<HealthState>,
 ) -> (StatusCode, Json<ReadinessResponse>) {
