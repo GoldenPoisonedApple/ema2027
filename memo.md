@@ -1,9 +1,5 @@
 # ToDO
-
-
-healthchackつけたいね
-
-
+Utoipa
 
 
 
@@ -47,3 +43,22 @@ curl backend:8080
 
 backend
 cargo deny init
+
+
+
+# バックエンド
+tracing-subscriber の features = ["env-filter"] によって RUST_LOG環境変数でログレベルを制御
+
+ドメインは常に不変条件を満たすべきと言うのが一番上にある
+ボイラープレートとなるが、DBの変更にも強くなり、DBとドメインの分離が保たれる
+APIのDTOと同じ考え方と思えば
+
+ドメインルールはドメインで
+サービスルールはサービスで
+
+panicはmainに判断させるべき configではない
+
+レート制限はユースケースの実行条件のためService
+ユースケースの公開APIはServiceで、呼んだ結果が成功なら、その操作に必要な条件はすべて満たされているとするべき
+
+utoipa: ハンドラーで明示的なtag指定が無いとモジュールパスをデフォルトタグとする

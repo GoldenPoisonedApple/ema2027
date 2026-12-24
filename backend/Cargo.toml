@@ -6,6 +6,7 @@ description = "EMA Server"
 license = "MIT"
 authors = ["GoldenPoisonedApple <goldenpoisonedapple@gmail.com>"]
 
+default-run = "server"	# main.rsとgenerate_openapiの2つのバイナリがあるため指定する必要がある
 
 [dependencies]
 # メモリ管理最適化
@@ -13,6 +14,29 @@ mimalloc = "3.7.3"
 # 非同期処理
 axum = "0.8.9"
 tokio = { version = "1.55.0", features = ["full"] }
+async-trait = "0.1.92"
+# DB接続
+sqlx = { version = "0.9.1", features = ["runtime-tokio", "ipnetwork", "postgres", "time", "uuid"] }
+# JSONシリアライズ
+serde = "1.0.230"
+serde_json = "1.0.157"
+# UUID
+uuid = { version = "1.30.0", features = ["serde", "v7"] }
+# 日時処理
+time = { version = "0.3.55", features = ["serde-human-readable"] }
+# インメモリキャッシュ
+moka = { version = "0.12.16", features = ["future"] }
+# エラー処理
+thiserror = "2.0.24"
+# ログ
+tracing = "0.1.45"
+tracing-subscriber = { version = "0.3.24", features = ["env-filter"] }
+tower-http = { version = "0.7.1", features = ["trace"] }
+# Cookie
+tower-cookies = "0.11.0"
+# OpenAPI
+utoipa = { version = "6.0.0", features = ["uuid", "time"] }
+utoipa-swagger-ui = { version = "10.0.2", features = ["axum"] }
 
 
 # cargo build --releaseには含まれない
