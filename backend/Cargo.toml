@@ -9,11 +9,11 @@ authors = ["GoldenPoisonedApple <goldenpoisonedapple@gmail.com>"]
 
 [dependencies]
 # メモリ管理最適化
-mimalloc = "0.1.52"
-# Web App
-axum = "0.8.9"
+mimalloc = "3.7.3"
 # 非同期処理
-tokio = { version = "1.53.1", features = ["full"] }
+axum = "0.8.9"
+tokio = { version = "1.55.0", features = ["full"] }
+
 
 # cargo build --releaseには含まれない
 # --dev
