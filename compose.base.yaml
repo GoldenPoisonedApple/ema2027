@@ -23,6 +23,9 @@ services:
 
   frontend:
     init: true  # ゾンビプロセスを防ぐ
+    depends_on:
+      backend:
+        condition: service_healthy
     networks:
       - frontend
 
@@ -37,6 +40,12 @@ services:
     networks:
       - frontend
       - backend
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health/live"]
+      interval: 30s
+      timeout: 3s
+      retries: 6
+      start_period: 30s
 
 
 volumes:
