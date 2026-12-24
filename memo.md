@@ -1,11 +1,4 @@
 # ToDO
-devcontainer
-ノートPC環境整備 ダウンロードしとく
-
-ポートどうするべきか
-
-# メモリ管理最適化
-mimalloc = "0.1.52"
 
 
 healthchackつけたいね
@@ -46,3 +39,11 @@ https://github.com/vercel/next.js/tree/canary/examples/with-docker
 
 
 Next.jsのデフォルトポートが3000なのでRust側は8080に(HTTPサーバーで良く使われるから、らしい)
+
+
+# 疎通確認ヨシ！
+frontshellから
+curl backend:8080
+
+backend
+cargo deny init

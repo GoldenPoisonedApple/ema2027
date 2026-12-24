@@ -1,4 +1,26 @@
 services:
+
+  # データ管理用
+  db:
+    image: postgres:19-alpine
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Tokyo
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - db_data:/var/lib/postgresql
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 30s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+
   frontend:
     init: true  # ゾンビプロセスを防ぐ
     networks:
@@ -8,9 +30,16 @@ services:
     init: true  # ゾンビプロセスを防ぐ
     environment:
       - TZ=Asia/Tokyo
+    depends_on:
+      db:
+        condition: service_healthy  # DBのヘルスチェック待機
     networks:
       - frontend
       - backend
+
+
+volumes:
+  db_data:
 
 networks:
   frontend: # frontend - backend

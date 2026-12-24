@@ -14,6 +14,7 @@ RUN pnpm install
 
 # 開発に必要なツールのインストール
 RUN apt-get update && apt-get install -y --no-install-recommends \
+	curl \
 	make \
 	util-linux && \
     rm -rf /var/lib/apt/lists/*
