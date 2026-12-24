@@ -1,18 +1,15 @@
 # ToDO
 devcontainer
-git init
 ノートPC環境整備 ダウンロードしとく
 
+ポートどうするべきか
 
-
-
-
-
-
+# メモリ管理最適化
+mimalloc = "0.1.52"
 
 
 healthchackつけたいね
-本当はSSRとかCSRやりたい
+
 
 
 
@@ -28,7 +25,7 @@ docker run --rm \
   -v $(pwd)/frontend:/app \
   -w /app \
   node:26-alpine \
-  sh -c "npx create-next-app@latest . --ts --eslint --app --no-tailwind --use-pnpm --yes"
+  sh -c "npm install -g pnpm && npx create-next-app@latest . --ts --eslint --app --no-tailwind --use-pnpm --yes"
 # backendはrust-devから
 ```
 pnpmを採用
@@ -37,13 +34,15 @@ pnpmを採用
 
 
 https://nextjs.org/docs/app/getting-started/deploying
-next.config.ts
+next.config.ts修正
 - output: "standalone": 必要なランタイムファイルと依存関係のみを含んだ最小限の本番対応 Docker イメージを生成
   Next.js自体がHTTPサーバとして動作するため、nginx不要に
 - output: "export": 静的サイトとしてビルドするモード、nginxなどは必要
 
 
 Dockerfile参照
+https://github.com/vercel/next.js/tree/canary/examples/with-docker-compose
 https://github.com/vercel/next.js/tree/canary/examples/with-docker
 
 
+Next.jsのデフォルトポートが3000なのでRust側は8080に(HTTPサーバーで良く使われるから、らしい)

@@ -1,51 +1,85 @@
 # ---------------------------------
 # Dev Stage: 開発用イメージ
 # ---------------------------------
-FROM node:26-alpine AS dev
+FROM node:26-slim AS dev
 WORKDIR /app
-COPY package.json package-lock.json ./
+
+# 依存関係をコピー
+COPY package.json pnpm-lock.yaml* ./
+# pnpmを使用
+RUN npm install -g pnpm
+# 依存関係インストール
+RUN pnpm install
+
 
 # 開発に必要なツールのインストール
-# util-linux: devcontainer で flock -w で使用するため(alpineには flockの-wオプションがない)
-RUN apk add --no-cache curl bash make util-linux
+RUN apt-get update && apt-get install -y --no-install-recommends \
+	make \
+	util-linux && \
+    rm -rf /var/lib/apt/lists/*
 
-RUN npm ci
+# ソースコードはバインドマウント
 
 # ポート公開
-EXPOSE 80
+EXPOSE 3000
 
-# Next.js は --hostname
-CMD ["npm", "run", "dev", "--", "--hostname", "0.0.0.0", "--port", "80"]
+# 開発者モードで起動
+CMD ["pnpm", "dev"]
 
 
 # ---------------------------------
-# Build Stage: ビルド
+# Builder Stage: 本番用ビルダー
 # ---------------------------------
-FROM node:26-alpine AS builder
+# ベース
+FROM node:26-alpine AS base
+# ビルダー
+FROM base AS builder
 WORKDIR /app
 
-# キャッシュを効かせるためにpackage.jsonを先にコピー
-COPY package.json package-lock.json ./
-# npm install (ci は clean install。再現性を保証)
-RUN npm ci
+# 依存関係をコピー
+COPY package.json pnpm-lock.yaml* ./
+# pnpmを使用
+RUN npm install -g pnpm
+# 依存関係インストール
+RUN pnpm install
 
-# ソースコードをコピーしてビルド
+# ソースコピー
 COPY . .
-RUN npm run build
+
+# ビルド
+ENV NODE_ENV=production
+RUN pnpm build
 
 # ---------------------------------
 # Production Stage: 本番用ランタイム
 # ---------------------------------
-FROM nginx:alpine AS prod
+FROM base AS prod
+WORKDIR /app
 
-# Nginxの設定ファイルをコピー
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+# 本番環境変数
+ENV NODE_ENV=production
+ENV PORT=3000
+ENV HOSTNAME="0.0.0.0"
 
-# ビルド成果物をNginxの公開ディレクトリへ配置
-# Viteのデフォルト出力先は dist です
-COPY --from=builder /app/dist /usr/share/nginx/html
+
+# 非ルートユーザ作成
+# Don't run production as root
+RUN addgroup --system --gid 1001 nodejs
+RUN adduser --system --uid 1001 nextjs
+
+# ビルド成果物をコピー
+COPY --from=builder --chown=nextjs:nextjs /app/public ./public
+
+RUN mkdir .next
+RUN chown nextjs:nextjs .next
+COPY --from=builder --chown=nextjs:nextjs /app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nextjs /app/.next/static ./.next/static
+
+# 非ルートユーザに
+USER nextjs
 
 # ポート公開
-EXPOSE 80
+EXPOSE 3000
 
-CMD ["nginx", "-g", "daemon off;"]
+# Next.jsのサーバースクリプトを実行
+CMD ["node", "server.js"]

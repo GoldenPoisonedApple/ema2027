@@ -64,7 +64,7 @@ COPY --from=planner /app/recipe.json recipe.json
 RUN cargo chef cook --recipe-path recipe.json
 
 # ポート公開
-EXPOSE 3000
+EXPOSE 8080
 
 # ソースコードはホストからバインドマウントすることを想定
 # ホットリロードで起動
@@ -109,6 +109,6 @@ COPY --chown=appuser:appuser --from=builder /app/target/release/server /usr/loca
 USER appuser
 
 # ポート公開
-EXPOSE 3000
+EXPOSE 8080
 
 CMD ["server"]
