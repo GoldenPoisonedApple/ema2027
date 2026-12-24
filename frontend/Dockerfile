@@ -11,6 +11,8 @@ RUN npm install -g pnpm
 # 依存関係インストール
 RUN pnpm install
 
+# OpenAPI
+RUN pnpm add -D openapi-typescript
 
 # 開発に必要なツールのインストール
 RUN apt-get update && apt-get install -y --no-install-recommends \

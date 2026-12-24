@@ -45,3 +45,11 @@ frontshell:
 .PHONY: backshell
 backshell:
 	docker compose $(COMPOSE_DEV) exec backend /bin/bash
+
+# ------------------------------
+# OpenAPI
+# ------------------------------
+# JSONファイル生成
+.PHONY: generate-openapi
+generate-openapi:
+	docker compose $(COMPOSE_DEV) exec backend make generate-openapi
