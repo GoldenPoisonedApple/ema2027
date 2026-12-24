@@ -7,17 +7,18 @@ use uuid::Uuid;
 
 use crate::error::AppError;
 
+pub const MAX_USER_NAME_LENGTH: usize = 20;
+pub const MAX_CONTENT_LENGTH: usize = 50;
+
 /// 絵馬ユーザー名 new_typeパターン
 #[derive(Debug, Clone)]
 pub struct EmaUserName(String);
 impl EmaUserName {
-    pub const MAX_LENGTH: usize = 20;
-
     pub fn try_new(value: String) -> Result<Self, AppError> {
-        if value.chars().count() > Self::MAX_LENGTH {
+        if value.chars().count() > MAX_USER_NAME_LENGTH {
             return Err(AppError::Validation(format!(
                 "User name must be {} chars or less",
-                Self::MAX_LENGTH
+                MAX_USER_NAME_LENGTH
             )));
         }
         Ok(Self(value))
@@ -37,13 +38,11 @@ impl Deref for EmaUserName {
 #[derive(Debug, Clone)]
 pub struct EmaContent(String);
 impl EmaContent {
-    pub const MAX_LENGTH: usize = 50;
-
     pub fn try_new(value: String) -> Result<Self, AppError> {
-        if value.chars().count() > Self::MAX_LENGTH {
+        if value.chars().count() > MAX_CONTENT_LENGTH {
             return Err(AppError::Validation(format!(
                 "Content must be {} chars or less",
-                Self::MAX_LENGTH
+                MAX_CONTENT_LENGTH
             )));
         }
         Ok(Self(value))
@@ -142,5 +141,50 @@ impl Ema {
             updated_at: self.updated_at,
             is_mine,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// DB用DTOからEmaモデルに変換できることを確認
+    #[test]
+    fn test_ema_try_from_ema_row_success() {
+        // Arrange
+        let ema_row = EmaRow {
+            user_id: Uuid::new_v4(),
+            user_name: "a".repeat(MAX_USER_NAME_LENGTH),
+            content: "a".repeat(MAX_CONTENT_LENGTH),
+            ip_address: None,
+            user_agent: None,
+            accept_language: None,
+            created_at: OffsetDateTime::now_utc(),
+            updated_at: OffsetDateTime::now_utc(),
+        };
+        // Act
+        let ema = Ema::try_from(ema_row);
+        // Assert
+        assert!(ema.is_ok());
+    }
+
+    /// 文字数を超えるユーザー名または内容のDB用DTOからEmaモデルに変換できないことを確認
+    #[test]
+    fn test_ema_try_from_ema_row_failure_return_validation_error() {
+        // Arrange
+        let ema_row = EmaRow {
+            user_id: Uuid::new_v4(),
+            user_name: "a".repeat(MAX_USER_NAME_LENGTH + 1),
+            content: "a".repeat(MAX_CONTENT_LENGTH + 1),
+            ip_address: None,
+            user_agent: None,
+            accept_language: None,
+            created_at: OffsetDateTime::now_utc(),
+            updated_at: OffsetDateTime::now_utc(),
+        };
+        // Act
+        let ema = Ema::try_from(ema_row);
+        // Assert
+        assert!(matches!(ema, Err(AppError::Validation(_))));
     }
 }

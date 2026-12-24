@@ -129,86 +129,161 @@ impl EmaRepositoryTrait for EmaRepository {
     }
 }
 
-// #[cfg(test)]
-// mod tests {
-//   use super::*;
-//   use sqlx::postgres::PgPoolOptions;
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::entities::ema::{Ema, EmaContent, EmaUserName};
+    use time::OffsetDateTime;
 
-//   // 実際にDBに接続して動作確認を行うテスト
-//   #[tokio::test]
-//   async fn test_crud_scenario() {
-//     // 1. 環境設定の読み込み
-//     let database_url = std::env::var("DATABASE_URL").expect("DATABASE_URL must be set");
+    #[sqlx::test]
+    async fn test_upsert_success_create_new_ema(pool: PgPool) {
+        // Arrange
+        let repository = EmaRepository::new(pool);
+        let ema = Ema {
+            user_id: Uuid::new_v4(),
+            user_name: EmaUserName::try_new("test".to_string()).unwrap(),
+            content: EmaContent::try_new("test".to_string()).unwrap(),
+            ip_address: None,
+            user_agent: None,
+            accept_language: None,
+            created_at: OffsetDateTime::now_utc(),
+            updated_at: OffsetDateTime::now_utc(),
+        };
+        // Act
+        let result = repository.upsert(ema.clone()).await;
+        // Assert
+        let ema_list = repository.find_all().await.expect("Failed to find ema");
+        assert_eq!(ema_list.len(), 1); // 1件のみ増える事
+        assert!(ema_list.iter().any(|e| e.user_id == ema.user_id)); // 増えたものが作成したものであること
+        assert!(result.is_ok());
+    }
 
-//     // 2. テスト用プール作成
-//     let pool = PgPoolOptions::new()
-//       .max_connections(1)
-//       .connect(&database_url)
-//       .await
-//       .expect("Failed to connect to DB");
+    #[sqlx::test]
+    async fn test_upsert_success_update_ema(pool: PgPool) {
+        // Arrange
+        let repository = EmaRepository::new(pool);
+        let mut ema = Ema {
+            user_id: Uuid::new_v4(),
+            user_name: EmaUserName::try_new("test".to_string()).unwrap(),
+            content: EmaContent::try_new("test".to_string()).unwrap(),
+            ip_address: None,
+            user_agent: None,
+            accept_language: None,
+            created_at: OffsetDateTime::now_utc(),
+            updated_at: OffsetDateTime::now_utc(),
+        };
+        let _ = repository.upsert(ema.clone()).await;
+        // Act
+        ema.user_name = EmaUserName::try_new("update".to_string()).unwrap();
+        let result = repository.upsert(ema.clone()).await;
+        // Assert
+        let ema_list = repository.find_all().await.expect("Failed to find ema");
+        assert_eq!(ema_list.len(), 1); // 1件のみ増える事
+        assert!(ema_list.iter().any(|e| e.user_id == ema.user_id)); // 増えたものが作成したものであること
+        assert!(result.is_ok());
+        assert_eq!(
+            result.unwrap().user_name.to_string(),
+            ema.user_name.to_string()
+        ); // 更新されていること
+    }
 
-//     let repository = CalligraphyRepository::new(pool.clone());
+    #[sqlx::test]
+    async fn test_find_by_id_success(pool: PgPool) {
+        // Arrange
+        let repository = EmaRepository::new(pool);
+        let ema = Ema {
+            user_id: Uuid::new_v4(),
+            user_name: EmaUserName::try_new("test".to_string()).unwrap(),
+            content: EmaContent::try_new("test".to_string()).unwrap(),
+            ip_address: None,
+            user_agent: None,
+            accept_language: None,
+            created_at: OffsetDateTime::now_utc(),
+            updated_at: OffsetDateTime::now_utc(),
+        };
+        let _ = repository.upsert(ema.clone()).await;
+        // Act
+        let result = repository.find_by_id(ema.user_id).await;
+        // Assert
+        assert_eq!(
+            result.unwrap().unwrap().user_name.to_string(),
+            ema.user_name.to_string()
+        );
+    }
 
-//     // 3. テストデータの準備 (衝突しないようランダムなUUID生成)
-//     let user_id = Uuid::new_v4();
-//     let content_1 = "今年の抱負：早起き";
-//     let content_2 = "今年の抱負：やっぱり筋トレ";
-// 		let user_name_1 = "テストユーザー".to_string();
-// 		let user_name_2 = "更新ユーザー".to_string();
+    #[sqlx::test]
+    async fn test_find_all_success(pool: PgPool) {
+        // Arrange
+        let repository = EmaRepository::new(pool);
+        let mut ema = Ema {
+            user_id: Uuid::new_v4(),
+            user_name: EmaUserName::try_new("test".to_string()).unwrap(),
+            content: EmaContent::try_new("test".to_string()).unwrap(),
+            ip_address: None,
+            user_agent: None,
+            accept_language: None,
+            created_at: OffsetDateTime::now_utc(),
+            updated_at: OffsetDateTime::now_utc(),
+        };
+        let _ = repository.upsert(ema.clone()).await;
+        ema.user_id = Uuid::new_v4();
+        let _ = repository.upsert(ema.clone()).await;
+        // Act
+        let result = repository.find_all().await;
+        // Assert
+        assert!(result.is_ok());
+        assert_eq!(result.unwrap().len(), 2); // 全て取得できていること
+    }
 
-//     // --- Test A: 新規作成 (Create/Upsert) ---
-//     let created = repository
-//       .create(user_id, user_name_1.clone(), content_1.to_string(), None, None, None)
-//       .await
-//       .expect("Failed to create calligraphy");
+    #[sqlx::test]
+    async fn test_delete_success(pool: PgPool) {
+        // Arrange
+        let repository = EmaRepository::new(pool);
+        let mut ema = Ema {
+            user_id: Uuid::new_v4(),
+            user_name: EmaUserName::try_new("test".to_string()).unwrap(),
+            content: EmaContent::try_new("test".to_string()).unwrap(),
+            ip_address: None,
+            user_agent: None,
+            accept_language: None,
+            created_at: OffsetDateTime::now_utc(),
+            updated_at: OffsetDateTime::now_utc(),
+        };
+        let _ = repository.upsert(ema.clone()).await;
+        ema.user_id = Uuid::new_v4();
+        let _ = repository.upsert(ema.clone()).await;
+        // Act
+        let result = repository.delete(ema.user_id).await;
+        // Assert
+        assert!(result.is_ok());
+        assert_eq!(result.unwrap(), 1); // 1件のみ削除できていること
+        let ema_list = repository.find_all().await.expect("Failed to find ema");
+        assert_eq!(ema_list.len(), 1); // 件数が1件減っていること
+        assert!(ema_list.iter().any(|e| e.user_id != ema.user_id)); // 削除されたものが取得できていないこと
+    }
 
-//     assert_eq!(created.user_id, user_id);
-// 		assert_eq!(created.user_name, user_name_1);
-//     assert_eq!(created.content, content_1);
-//     println!("Test A Passed: Created successfully");
-
-//     // --- Test B: ID検索 (Read) ---
-//     let found = repository
-//       .find_by_id(user_id)
-//       .await
-//       .expect("Failed to find calligraphy")
-//       .expect("Ema not found"); // Option unwrapping
-
-//     assert_eq!(found.user_name, user_name_1);
-//     assert_eq!(found.content, content_1);
-//     println!("Test B Passed: Found by ID");
-
-//     // --- Test C: 更新確認 (Upsert Update) ---
-//     let updated = repository
-//       .create(user_id, user_name_2.clone(), content_2.to_string(), None, None, None)
-//       .await
-//       .expect("Failed to update calligraphy");
-
-// 		assert_eq!(updated.user_id, user_id);
-//     assert_eq!(updated.user_name, user_name_2);
-//     assert_eq!(updated.content, content_2);
-//     assert!(
-//       updated.updated_at > created.updated_at,
-//       "Updated time should be newer"
-//     );
-//     println!("Test C Passed: Updated content");
-
-//     // --- Test D: 一覧取得 (Find All) ---
-//     let list = repository.find_all().await.expect("Failed to find all");
-
-//     // 自分のデータが含まれているか確認
-//     let my_data = list.iter().find(|c| c.user_id == user_id);
-//     assert!(my_data.is_some());
-// 		assert_eq!(my_data.unwrap().user_name, user_name_2);
-//     assert_eq!(my_data.unwrap().content, content_2); // 最新の内容であること
-//     println!("Test D Passed: Found in list");
-
-//     // --- Cleanup: テストデータの削除 (行儀よく後始末) ---
-//     let deleted_count = repository
-//       .delete(user_id)
-//       .await
-//       .expect("Failed to delete calligraphy");
-//     assert_eq!(deleted_count, 1);
-//     println!("Cleanup Passed: Deleted test data");
-//   }
-// }
+    #[sqlx::test]
+    async fn test_delete_success_not_found(pool: PgPool) {
+        // Arrange
+        let repository = EmaRepository::new(pool);
+        let mut ema = Ema {
+            user_id: Uuid::new_v4(),
+            user_name: EmaUserName::try_new("test".to_string()).unwrap(),
+            content: EmaContent::try_new("test".to_string()).unwrap(),
+            ip_address: None,
+            user_agent: None,
+            accept_language: None,
+            created_at: OffsetDateTime::now_utc(),
+            updated_at: OffsetDateTime::now_utc(),
+        };
+        let _ = repository.upsert(ema.clone()).await;
+        ema.user_id = Uuid::new_v4();
+        // Act
+        let result = repository.delete(ema.user_id).await;
+        // Assert
+        assert!(result.is_ok());
+        assert_eq!(result.unwrap(), 0); // 件数が0であること
+        let ema_list = repository.find_all().await.expect("Failed to find ema");
+        assert_eq!(ema_list.len(), 1); // 件数が減っていない事
+    }
+}

@@ -21,11 +21,6 @@ pub async fn upsert<R: EmaRepositoryTrait>(
     AcceptLanguage(accept_language): AcceptLanguage,
     Json(payload): Json<CreateEmaRequest>,
 ) -> Result<impl IntoResponse, AppError> {
-    // IPアドレスによるレート制限チェック
-    if let Some(ip_addr) = ip {
-        service.check_write_rate_limit(ip_addr).await?;
-    }
-
     let ip_network = ip.map(IpNetwork::from);
     let ema = service
         .upsert(
@@ -49,12 +44,8 @@ pub async fn list<R: EmaRepositoryTrait>(
     auth_user: AuthUser,
     ClientIp(ip): ClientIp,
 ) -> Result<impl IntoResponse, AppError> {
-    // IPアドレスによるレート制限チェック
-    if let Some(ip_addr) = ip {
-        service.check_read_rate_limit(ip_addr).await?;
-    }
     // 全件取得
-    let list = service.get_all().await?;
+    let list = service.get_all(ip.map(IpNetwork::from)).await?;
     // レスポンス用DTOに変換
     let response: Vec<EmaResponse> = list
         .into_iter()
@@ -72,15 +63,10 @@ pub async fn get<R: EmaRepositoryTrait>(
     auth_user: AuthUser,
     ClientIp(ip): ClientIp,
 ) -> Result<impl IntoResponse, AppError> {
-    // IPアドレスによるレート制限チェック
-    if let Some(ip_addr) = ip {
-        service.check_read_rate_limit(ip_addr).await?;
-    }
-    // 自分の書き初めを取得
-    let ema = service.get(auth_user.id).await?;
+    // 自分の絵馬を取得
+    let ema = service.get(auth_user.id, ip.map(IpNetwork::from)).await?;
     // レスポンス用DTOに変換
     let response = ema.to_response(true);
-
     Ok((StatusCode::OK, Json(response)))
 }
 
@@ -90,12 +76,9 @@ pub async fn delete<R: EmaRepositoryTrait>(
     auth_user: AuthUser,
     ClientIp(ip): ClientIp,
 ) -> Result<impl IntoResponse, AppError> {
-    // IPアドレスによるレート制限チェック
-    if let Some(ip_addr) = ip {
-        service.check_write_rate_limit(ip_addr).await?;
-    }
-
-    service.delete(auth_user.id).await?;
+    service
+        .delete(auth_user.id, ip.map(IpNetwork::from))
+        .await?;
     Ok(StatusCode::NO_CONTENT)
 }
 
