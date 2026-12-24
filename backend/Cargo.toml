@@ -6,6 +6,7 @@ description = "EMA Server"
 license = "MIT"
 authors = ["GoldenPoisonedApple <goldenpoisonedapple@gmail.com>"]
 
+default-run = "server"	# main.rsとgenerate_openapiの2つのバイナリがあるため指定する必要がある
 
 [dependencies]
 # メモリ管理最適化
