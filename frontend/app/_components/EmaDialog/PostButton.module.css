@@ -1,0 +1,80 @@
+.button {
+  position: fixed;
+  right: 2rem;
+  bottom: 2rem;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 112px;
+  height: 112px;
+  color: #fff;
+  background: var(--color-accent);
+  border: 1px solid var(--color-gold);
+  outline: 1px solid var(--color-accent);
+  outline-offset: 3px;
+  box-shadow: 0 10px 30px rgba(132, 44, 40, 0.3);
+  cursor: pointer;
+  transition:
+    transform 0.25s ease,
+    background-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.button:hover {
+  background: var(--color-accent-dark);
+  transform: translateY(-4px);
+  box-shadow: 0 14px 36px rgba(132, 44, 40, 0.38);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--color-gold);
+}
+
+.icon {
+  width: 36px;
+  height: 32px;
+  fill: none;
+  stroke: var(--color-gold-light);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.label {
+  font-size: 0.85rem;
+  letter-spacing: 0.25em;
+  text-indent: 0.25em;
+}
+
+@media (max-width: 640px) {
+  .button {
+    right: 1.25rem;
+    bottom: 1.25rem;
+    width: 84px;
+    height: 84px;
+    gap: 0.3rem;
+  }
+
+  .icon {
+    width: 28px;
+    height: 25px;
+  }
+
+  .label {
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-indent: 0.15em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+
+  .button:hover {
+    transform: none;
+  }
+}

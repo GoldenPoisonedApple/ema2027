@@ -116,7 +116,11 @@ impl TryFrom<EmaRow> for Ema {
 /// フロントから受け取る絵馬作成・更新用のリクエストボディ
 #[derive(Deserialize, ToSchema)]
 pub struct CreateEmaRequest {
+    /// 表示名。最大20文字
+    #[schema(max_length = 20)]
     pub user_name: String,
+    /// 絵馬の内容。最大50文字
+    #[schema(max_length = 50)]
     pub content: String,
 }
 
@@ -130,6 +134,7 @@ pub struct EmaResponse {
     pub created_at: OffsetDateTime,
     #[serde(with = "time::serde::rfc3339")]
     pub updated_at: OffsetDateTime,
+    /// リクエスト元ユーザー自身の絵馬なら true
     pub is_mine: bool,
 }
 impl Ema {

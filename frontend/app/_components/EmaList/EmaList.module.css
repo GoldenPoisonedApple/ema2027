@@ -1,0 +1,20 @@
+.grid {
+  list-style: none;
+  column-width: var(--ema-card-width);
+  column-gap: 1.5rem;
+}
+
+/* margin は段の先頭でずれるため、間隔は padding で取る */
+.item {
+  break-inside: avoid;
+  padding-bottom: 1.5rem;
+}
+
+.empty {
+  padding: 3rem 1rem;
+  text-align: center;
+  font-size: 1rem;
+  line-height: 2;
+  letter-spacing: 0.1em;
+  color: var(--color-ink-light);
+}

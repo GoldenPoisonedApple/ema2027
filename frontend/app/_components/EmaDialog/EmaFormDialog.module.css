@@ -1,0 +1,181 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.alert {
+  padding: 0.75rem 1rem;
+  font-size: 0.85rem;
+  color: var(--color-danger);
+  background: #fbf3f3;
+  border-left: 3px solid var(--color-danger);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.labelRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.label {
+  font-size: 0.9rem;
+  letter-spacing: 0.15em;
+}
+
+.counter {
+  font-size: 0.75rem;
+  color: var(--color-ink-light);
+  font-variant-numeric: tabular-nums;
+}
+
+.counterOver {
+  color: var(--color-danger);
+  font-weight: 700;
+}
+
+.input {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  background: var(--color-bg);
+  border: 1px solid var(--color-line);
+  border-radius: 0;
+  transition: border-color 0.2s ease;
+}
+
+.input:focus {
+  border-color: var(--color-accent-light);
+  outline: none;
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+.textarea {
+  min-height: 7.5rem;
+  line-height: 1.8;
+  resize: vertical;
+}
+
+.fieldError {
+  font-size: 0.78rem;
+  color: var(--color-danger);
+}
+
+.caution {
+  font-size: 0.75rem;
+  color: var(--color-ink-light);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.pushLeft {
+  margin-right: auto;
+}
+
+.primary,
+.secondary,
+.danger,
+.dangerOutline {
+  min-width: 7rem;
+  padding: 0.6rem 1.25rem;
+  font-size: 0.9rem;
+  letter-spacing: 0.2em;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.primary {
+  color: #fff;
+  background: var(--color-accent);
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--color-accent-dark);
+}
+
+.secondary {
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border-color: var(--color-line);
+}
+
+.secondary:hover:not(:disabled) {
+  border-color: var(--color-gold);
+}
+
+.danger {
+  color: #fff;
+  background: var(--color-danger);
+}
+
+.dangerOutline {
+  color: var(--color-danger);
+  background: var(--color-surface);
+  border-color: rgba(155, 47, 47, 0.5);
+}
+
+.dangerOutline:hover:not(:disabled) {
+  background: #fbf3f3;
+  border-color: var(--color-danger);
+}
+
+.primary:disabled,
+.secondary:disabled,
+.danger:disabled,
+.dangerOutline:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: #fbf3f3;
+  border: 1px solid rgba(155, 47, 47, 0.25);
+}
+
+.confirmText {
+  font-size: 0.88rem;
+}
+
+@media (max-width: 480px) {
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .primary,
+  .secondary,
+  .danger {
+    min-width: 0;
+    letter-spacing: 0.1em;
+  }
+
+  /* 取り下げるは 1 行目に単独で左寄せし、残りのボタンを 2 行目に並べる */
+  .pushLeft {
+    grid-column: 1 / -1;
+    justify-self: start;
+    margin-right: 0;
+    letter-spacing: 0.1em;
+  }
+}

@@ -3,8 +3,9 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
-use serde_json::json;
 use thiserror::Error;
+
+use crate::entities::error::ErrorResponse;
 
 #[derive(Error, Debug)]
 pub enum AppError {
@@ -58,9 +59,9 @@ impl IntoResponse for AppError {
         };
 
         // JSONボディの作成
-        let body = Json(json!({
-                "error": error_message
-        }));
+        let body = Json(ErrorResponse {
+            error: error_message,
+        });
 
         (status, body).into_response()
     }

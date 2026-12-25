@@ -1,0 +1,93 @@
+.opening {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: var(--color-surface);
+  /* 表示後にフェードアウトし、最後に visibility を落として操作を妨げないようにする */
+  animation: opening-leave 0.8s ease-in 2.4s forwards;
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: opening-enter 1.2s ease-out both;
+}
+
+.rule {
+  display: block;
+  width: 180px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-gold), transparent);
+}
+
+.title {
+  margin-top: 2.5rem;
+  font-size: 3.5rem;
+  font-weight: 500;
+  letter-spacing: 0.6em;
+  text-indent: 0.6em;
+  line-height: 1.4;
+  color: var(--color-accent-dark);
+}
+
+.year {
+  margin-top: 1.25rem;
+  font-size: 1.1rem;
+  letter-spacing: 0.4em;
+  text-indent: 0.4em;
+  color: var(--color-ink-light);
+}
+
+.greeting {
+  margin: 0.5rem 0 2.5rem;
+  font-size: 0.9rem;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  color: var(--color-ink-light);
+}
+
+@keyframes opening-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes opening-leave {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .opening {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .title {
+    font-size: 2.5rem;
+    letter-spacing: 0.4em;
+    text-indent: 0.4em;
+  }
+
+  .year {
+    font-size: 0.95rem;
+  }
+
+  .greeting {
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    text-indent: 0.15em;
+  }
+}

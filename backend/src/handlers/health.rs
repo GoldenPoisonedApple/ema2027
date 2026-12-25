@@ -7,6 +7,7 @@ use axum::{Json, extract::State, http::StatusCode};
 #[utoipa::path(
     get,
     path = "/health/live",
+    tag = "health",
     responses(
         (status = 200, description = "Liveness Check Success", body = LivenessResponse),
     )
@@ -24,8 +25,10 @@ pub async fn liveness() -> (StatusCode, Json<LivenessResponse>) {
 #[utoipa::path(
     get,
     path = "/health/ready",
+    tag = "health",
     responses(
         (status = 200, description = "Readiness Check Success", body = ReadinessResponse),
+        (status = 503, description = "Readiness Check Failed。依存先が利用できない場合。body は ReadinessResponse", body = ReadinessResponse),
     )
 )]
 pub async fn readiness(

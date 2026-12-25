@@ -1,0 +1,89 @@
+/* ページ全体と同じ地色にし、奉納場所との境目は末尾の金罫で示す */
+.header {
+  background: transparent;
+}
+
+.inner {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 3.5rem 1.5rem 0;
+  text-align: center;
+}
+
+.era {
+  font-size: 1.25rem;
+  letter-spacing: 0.25em;
+  text-indent: 0.25em;
+  line-height: 1.8;
+  color: var(--color-ink);
+}
+
+.title {
+  margin-top: 0.75rem;
+  font-size: 2.4rem;
+  font-weight: 500;
+  letter-spacing: 0.4em;
+  text-indent: 0.4em;
+  line-height: 1.4;
+  color: var(--color-accent-dark);
+}
+
+.rule {
+  display: block;
+  width: 120px;
+  height: 1px;
+  margin: 1.5rem auto;
+  background: linear-gradient(90deg, transparent, var(--color-gold), transparent);
+}
+
+.divider {
+  display: block;
+  width: min(320px, 70%);
+  height: 1px;
+  margin: 3rem auto 0;
+  background: linear-gradient(90deg, transparent, var(--color-gold), transparent);
+}
+
+.lead {
+  margin-top: 1.5rem;
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+}
+
+.notice {
+  margin-top: 1.25rem;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  letter-spacing: 0.04em;
+  color: var(--color-ink-light);
+}
+
+@media (max-width: 640px) {
+  .inner {
+    padding: 2.5rem 1.25rem 0;
+  }
+
+  .era {
+    font-size: 1.05rem;
+    letter-spacing: 0.15em;
+    text-indent: 0.15em;
+  }
+
+  .title {
+    font-size: 1.9rem;
+    letter-spacing: 0.25em;
+    text-indent: 0.25em;
+  }
+
+  .lead {
+    font-size: 0.9rem;
+  }
+
+  .notice {
+    font-size: 0.72rem;
+  }
+
+  .divider {
+    margin-top: 2.25rem;
+  }
+}

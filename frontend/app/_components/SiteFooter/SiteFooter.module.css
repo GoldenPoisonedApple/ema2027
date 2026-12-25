@@ -1,0 +1,131 @@
+.footer {
+  margin-top: auto;
+  color: var(--color-ink);
+  border-top: 1px solid var(--color-line);
+}
+
+/* 画面幅いっぱいまで伸ばす（上限幅を設けると広い画面で各欄が相対的に狭く見えるため） */
+.inner {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.5rem 3rem;
+  padding: 3rem clamp(1.25rem, 4vw, 3.5rem) 2rem;
+}
+
+/* その他は文章量が多いため全幅の行にする */
+.wide {
+  grid-column: 1 / -1;
+}
+
+.heading {
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  color: var(--color-accent-dark);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.credits {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+}
+
+.credits > div {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.credits dt {
+  flex-shrink: 0;
+  min-width: 7.5em;
+  color: var(--color-ink-light);
+}
+
+.credits dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9em;
+  font-size: 0.85rem;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+
+.link {
+  padding: 0;
+  font-size: 0.8rem;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--color-gold);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.link:hover {
+  color: var(--color-accent);
+}
+
+.bottom {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-line);
+}
+
+.copyright {
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  color: var(--color-ink-light);
+}
+
+/* プライバシーポリシー本文（ダイアログ内に描画される） */
+.policySection + .policySection {
+  margin-top: 1.5rem;
+}
+
+.policySection h3 {
+  margin-bottom: 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--color-accent-dark);
+}
+
+.policySection p,
+.policySection li {
+  font-size: 0.85rem;
+  line-height: 1.9;
+}
+
+.policySection ul {
+  margin-top: 0.4rem;
+  padding-left: 1.4em;
+}
+
+@media (max-width: 640px) {
+  .inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    padding: 2.5rem 1.25rem 1.75rem;
+  }
+
+  .credits dt {
+    min-width: 6.5em;
+  }
+
+  .text {
+    font-size: 0.82rem;
+  }
+}
