@@ -5,7 +5,7 @@ export function SiteHeader() {
     <header className={styles.header}>
       <div className={styles.band} />
       <div className={styles.inner}>
-        <h1 className={styles.title}>絵馬掛所</h1>
+        <h1 className={styles.title}>絵馬</h1>
         <span className={styles.rule} aria-hidden="true" />
 		<p className={styles.era}>2027年  丁未</p>
 		<p className={styles.era}>新年あけましておめでとうございます</p>

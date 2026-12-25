@@ -82,7 +82,7 @@ function EmaForm({ myDraft, onClose }: EmaFormProps) {
       <div className={styles.field}>
         <div className={styles.labelRow}>
           <label htmlFor={userNameId} className={styles.label}>
-            お名前
+            名前
           </label>
           <span className={classNames(styles.counter, isUserNameOver && styles.counterOver)}>
             {userNameLength} / {UserName.MAX_LENGTH}
@@ -111,7 +111,7 @@ function EmaForm({ myDraft, onClose }: EmaFormProps) {
       <div className={styles.field}>
         <div className={styles.labelRow}>
           <label htmlFor={contentId} className={styles.label}>
-            願い事
+            内容
           </label>
           <span className={classNames(styles.counter, isContentOver && styles.counterOver)}>
             {contentLength} / {EmaContent.MAX_LENGTH}
@@ -136,7 +136,7 @@ function EmaForm({ myDraft, onClose }: EmaFormProps) {
         )}
       </div>
 
-      <p className={styles.caution}>※ どなたでも閲覧できます。個人情報は書かないでください。</p>
+      <p className={styles.caution}>※ 全世界公開なので個人情報は書かない方がいいと思います</p>
 
       {isConfirmingDelete ? (
         <div className={styles.confirm} role="group" aria-label="取り下げの確認">

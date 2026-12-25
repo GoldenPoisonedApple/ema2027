@@ -56,7 +56,33 @@ export function SiteFooter() {
                   rel="noopener noreferrer"
                 >
                   Noto Serif JP
-                </a>
+                </a> 様
+              </dd>
+            </div>
+            <div>
+              <dt>羊イラスト</dt>
+              <dd>
+                <a
+                  className={styles.link}
+                  href="https://sozai-good.com/illust/animal/sheep/cool-sheep/116080"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  素材Good
+                </a> 様
+              </dd>
+            </div>
+            <div>
+              <dt>アイコン</dt>
+              <dd>
+                <a
+                  className={styles.link}
+                  href="https://icooon-mono.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  ICOON MONO
+                </a> 様
               </dd>
             </div>
           </dl>
@@ -69,8 +95,8 @@ export function SiteFooter() {
 			おかげで12月に全てのしわ寄せが来て、危うく年を越せなくなるところでした。危ない所でした。<br/>
 			それ以外だと去年は初めてフィギュアを買いました。<br/>
 			https://furyu-hm.com/products/tnl-ks9sk3<br/>
-			ｳﾜｰなんだその目は！ｵｲｵｲｵｲ恋じゃん！恋してるじゃんその目はよｫ！いけませんね！となり買いました。<br/>
-			それでは、今年も皆様にとって素晴らしい一年となりますように。また来年お会いしましょう。
+			ｳﾜｰなんだその目は！ｵｲｵｲｵｲ恋じゃん！え！恋してるじゃんその目は！いけませんね！となり購入しました。<br/>
+			それでは、今年も皆様にとって素晴らしい一年となりますように。
 		  </p>
         </section>
 
@@ -102,7 +128,7 @@ export function SiteFooter() {
               </p>
             </section>
           </PrivacyPolicyDialog>
-          <p className={styles.copyright}>© 2027 絵馬掛所</p>
+          <p className={styles.copyright}>© 2027 絵馬</p>
         </div>
       </div>
     </footer>
