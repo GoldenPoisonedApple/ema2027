@@ -1,0 +1,83 @@
+/* 置かれる地色を問わないよう、文字色は継承し、枠と背景は半透明にする */
+.card {
+  display: flex;
+  max-width: 640px;
+  overflow: hidden;
+  color: inherit;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(205, 185, 133, 0.45);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.card:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--color-gold-light);
+}
+
+.image {
+  flex: 0 0 38%;
+  width: 38%;
+  aspect-ratio: 1.91 / 1;
+  object-fit: cover;
+  background: rgba(0, 0, 0, 0.15);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  padding: 0.75rem 1rem;
+}
+
+.siteName {
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  opacity: 0.7;
+}
+
+.title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.description {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 0.72rem;
+  line-height: 1.6;
+  opacity: 0.75;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.fallback {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+}
+
+/* スマホでは画像を上に置き、全幅で見せる */
+@media (max-width: 640px) {
+  .card {
+    flex-direction: column;
+  }
+
+  .image {
+    flex-basis: auto;
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}

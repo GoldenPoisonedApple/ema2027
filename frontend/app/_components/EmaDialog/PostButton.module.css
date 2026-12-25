@@ -11,11 +11,11 @@
   width: 112px;
   height: 112px;
   color: #fff;
-  background: var(--color-murasaki);
+  background: var(--color-accent);
   border: 1px solid var(--color-gold);
-  outline: 1px solid var(--color-murasaki);
+  outline: 1px solid var(--color-accent);
   outline-offset: 3px;
-  box-shadow: 0 10px 30px rgba(53, 31, 68, 0.3);
+  box-shadow: 0 10px 30px rgba(132, 44, 40, 0.3);
   cursor: pointer;
   transition:
     transform 0.25s ease,
@@ -24,9 +24,9 @@
 }
 
 .button:hover {
-  background: var(--color-murasaki-dark);
+  background: var(--color-accent-dark);
   transform: translateY(-4px);
-  box-shadow: 0 14px 36px rgba(53, 31, 68, 0.38);
+  box-shadow: 0 14px 36px rgba(132, 44, 40, 0.38);
 }
 
 .button:focus-visible {

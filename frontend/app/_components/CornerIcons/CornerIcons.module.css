@@ -1,0 +1,41 @@
+.icons {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+}
+
+.left,
+.right {
+  position: absolute;
+  top: 40px;
+  height: auto;
+}
+
+.left {
+  left: 20px;
+  width: 80px;
+}
+
+.right {
+  right: 20px;
+  width: 60px;
+}
+
+@media (max-width: 768px) {
+  .left,
+  .right {
+    top: 20px;
+  }
+
+  .left {
+    left: 10px;
+    width: 55px;
+  }
+
+  .right {
+    right: 10px;
+    width: 40px;
+  }
+}

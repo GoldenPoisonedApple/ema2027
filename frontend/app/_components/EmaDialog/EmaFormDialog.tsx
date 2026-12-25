@@ -160,7 +160,7 @@ function EmaForm({ myDraft, onClose }: EmaFormProps) {
           {myDraft !== null && (
             <button
               type="button"
-              className={classNames(styles.textButton, styles.pushLeft)}
+              className={classNames(styles.dangerOutline, styles.pushLeft)}
               onClick={() => setIsConfirmingDelete(true)}
               disabled={isBusy}
             >

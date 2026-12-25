@@ -33,6 +33,8 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // 静的アセット・画像最適化・メタデータファイルには不要
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon|apple-icon|robots.txt|sitemap.xml).*)"],
+  // 静的アセット・画像最適化・メタデータファイル・public 配下の拡張子付きファイルには不要
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|icon|apple-icon|robots.txt|sitemap.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+  ],
 };

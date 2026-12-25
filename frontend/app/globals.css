@@ -1,16 +1,16 @@
 /*
  * デザイントークン
- * 白・生成りの地に濃紫と金の細罫を添える、抑制的な和の意匠
+ * 白・生成りの地に朱と金の細罫を添える、抑制的な和の意匠
  */
 :root {
   --color-bg: #f8f6f1;
   --color-surface: #ffffff;
   --color-ink: #2a2622;
   --color-ink-light: #6a635b;
-  --color-murasaki: #4b2f5e;
-  --color-murasaki-dark: #351f44;
-  --color-murasaki-light: #7a6189;
-  --color-murasaki-tint: #f3eff6;
+  --color-accent: #b5403a;
+  --color-accent-dark: #842c28;
+  --color-accent-light: #d0857b;
+  --color-accent-tint: #fbf1ee;
   --color-gold: #a68a4b;
   --color-gold-light: #cdb985;
   --color-line: #e3ddd1;
@@ -66,7 +66,7 @@ textarea {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-murasaki-light);
+  outline: 2px solid var(--color-accent-light);
   outline-offset: 2px;
 }
 

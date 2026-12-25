@@ -54,11 +54,6 @@ export class Ema {
     return `${this.props.author.value}@${this.props.createdAt.toISOString()}`;
   }
 
-  /** 奉納後に書き直されたか */
-  isEdited(): boolean {
-    return this.props.updatedAt.getTime() > this.props.createdAt.getTime();
-  }
-
   /** 書き直し・取り下げは奉納者本人のみ可能 */
   canEdit(): boolean {
     return this.props.isMine;

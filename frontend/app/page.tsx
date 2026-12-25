@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { CornerIcons } from "./_components/CornerIcons/CornerIcons";
 import { BoardSkeleton } from "./_components/EmaBoard/BoardSkeleton";
 import { EmaBoard } from "./_components/EmaBoard/EmaBoard";
 import { Opening } from "./_components/Opening/Opening";
@@ -14,6 +15,7 @@ export default function Home() {
   return (
     <>
       <Opening />
+      <CornerIcons />
       <SiteHeader />
       <main className={styles.main}>
         <section aria-labelledby="board-heading">

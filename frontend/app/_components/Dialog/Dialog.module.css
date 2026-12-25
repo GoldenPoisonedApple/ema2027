@@ -11,7 +11,7 @@
 }
 
 .dialog::backdrop {
-  background: rgba(42, 30, 52, 0.45);
+  background: rgba(42, 38, 34, 0.45);
 }
 
 .dialog[open] {
@@ -22,8 +22,8 @@
   max-height: calc(100dvh - 2rem);
   overflow-y: auto;
   background: var(--color-surface);
-  border-top: 4px solid var(--color-murasaki);
-  box-shadow: 0 20px 60px rgba(42, 30, 52, 0.25);
+  border-top: 4px solid var(--color-accent);
+  box-shadow: 0 20px 60px rgba(42, 38, 34, 0.25);
 }
 
 .header {
@@ -39,7 +39,7 @@
   font-size: 1.1rem;
   font-weight: 500;
   letter-spacing: 0.2em;
-  color: var(--color-murasaki-dark);
+  color: var(--color-accent-dark);
 }
 
 .close {
@@ -54,7 +54,7 @@
 }
 
 .close:hover {
-  color: var(--color-murasaki);
+  color: var(--color-accent);
 }
 
 .body {

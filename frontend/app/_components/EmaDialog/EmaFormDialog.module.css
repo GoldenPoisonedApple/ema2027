@@ -50,7 +50,7 @@
 }
 
 .input:focus {
-  border-color: var(--color-murasaki-light);
+  border-color: var(--color-accent-light);
   outline: none;
 }
 
@@ -88,7 +88,8 @@
 
 .primary,
 .secondary,
-.danger {
+.danger,
+.dangerOutline {
   min-width: 7rem;
   padding: 0.6rem 1.25rem;
   font-size: 0.9rem;
@@ -103,11 +104,11 @@
 
 .primary {
   color: #fff;
-  background: var(--color-murasaki);
+  background: var(--color-accent);
 }
 
 .primary:hover:not(:disabled) {
-  background: var(--color-murasaki-dark);
+  background: var(--color-accent-dark);
 }
 
 .secondary {
@@ -125,21 +126,21 @@
   background: var(--color-danger);
 }
 
-.textButton {
-  padding: 0.25rem 0;
-  font-size: 0.8rem;
+.dangerOutline {
   color: var(--color-danger);
-  background: none;
-  border: none;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  cursor: pointer;
+  background: var(--color-surface);
+  border-color: rgba(155, 47, 47, 0.5);
+}
+
+.dangerOutline:hover:not(:disabled) {
+  background: #fbf3f3;
+  border-color: var(--color-danger);
 }
 
 .primary:disabled,
 .secondary:disabled,
 .danger:disabled,
-.textButton:disabled {
+.dangerOutline:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
@@ -158,16 +159,23 @@
 }
 
 @media (max-width: 480px) {
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .primary,
   .secondary,
   .danger {
     min-width: 0;
-    flex: 1;
     letter-spacing: 0.1em;
   }
 
+  /* 取り下げるは 1 行目に単独で左寄せし、残りのボタンを 2 行目に並べる */
   .pushLeft {
-    flex-basis: 100%;
-    text-align: left;
+    grid-column: 1 / -1;
+    justify-self: start;
+    margin-right: 0;
+    letter-spacing: 0.1em;
   }
 }

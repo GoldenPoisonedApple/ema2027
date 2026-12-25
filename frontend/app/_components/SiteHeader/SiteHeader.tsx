@@ -3,7 +3,6 @@ import styles from "./SiteHeader.module.css";
 export function SiteHeader() {
   return (
     <header className={styles.header}>
-      <div className={styles.band} />
       <div className={styles.inner}>
         <h1 className={styles.title}>絵馬</h1>
         <span className={styles.rule} aria-hidden="true" />
@@ -18,6 +17,8 @@ export function SiteHeader() {
           去年はリーマン予想を証明しただとか脆弱性がどうだとか、AI(LLM)の強さが一層全面に出た年だったと思います。<br/>
 		  まぁ人間は頑張れるところから。とりあえず絵馬なんて書いてみたらいかがでしょうか。
         </p>
+        {/* 奉納場所との境目 */}
+        <span className={styles.divider} aria-hidden="true" />
       </div>
     </header>
   );

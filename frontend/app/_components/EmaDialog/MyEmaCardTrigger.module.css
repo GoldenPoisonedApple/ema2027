@@ -1,8 +1,15 @@
+/* カードの形（--ema-shape）に合わせて押下範囲を切り抜く */
 .trigger {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 2;
   background: transparent;
   border: none;
   cursor: pointer;
+  clip-path: var(--ema-shape, none);
+}
+
+/* clip-path でアウトラインが切れるため、フォーカスはカードの枠線色で示す */
+.trigger:focus-visible {
+  outline: none;
 }

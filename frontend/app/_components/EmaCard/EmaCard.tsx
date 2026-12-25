@@ -12,14 +12,11 @@ type Props = {
 
 /**
  * 絵馬 1 枚
- * 横幅固定・縦幅は内容に応じて伸び、カード内でスクロールさせない
+ * 上部を三角にした五角形で、横幅固定・縦幅は内容に応じて伸び、カード内でスクロールさせない
  */
 export function EmaCard({ ema, action }: Props) {
   return (
     <article className={classNames(styles.card, ema.isMine && styles.mine)}>
-      <svg className={styles.roof} viewBox="0 0 240 28" preserveAspectRatio="none" aria-hidden="true">
-        <polyline points="0,27 120,4 240,27" />
-      </svg>
       <span className={styles.hole} aria-hidden="true" />
 
       {ema.isMine && <p className={styles.badge}>あなたの絵馬</p>}
@@ -30,7 +27,6 @@ export function EmaCard({ ema, action }: Props) {
         <span className={styles.author}>{ema.author.value}</span>
         <time className={styles.time} dateTime={ema.updatedAt.toISOString()}>
           {formatDateTime(ema.updatedAt)}
-          {ema.isEdited() && "（書き直し）"}
         </time>
       </footer>
 

@@ -1,3 +1,5 @@
+import { classNames } from "../../_lib/classNames";
+import { LinkPreview } from "../LinkPreview/LinkPreview";
 import { PrivacyPolicyDialog } from "../PrivacyPolicyDialog/PrivacyPolicyDialog";
 import styles from "./SiteFooter.module.css";
 
@@ -88,16 +90,18 @@ export function SiteFooter() {
           </dl>
         </section>
 
-        <section className={styles.section}>
+        <section className={classNames(styles.section, styles.wide)}>
           <h2 className={styles.heading}>その他</h2>
-          <p className={styles.text}>
-			皆様におかれましては去年はどのような年だったでしょうか？私は10月までほぼ何もしませんでした。<br/>
-			おかげで12月に全てのしわ寄せが来て、危うく年を越せなくなるところでした。危ない所でした。<br/>
-			それ以外だと去年は初めてフィギュアを買いました。<br/>
-			https://furyu-hm.com/products/tnl-ks9sk3<br/>
-			ｳﾜｰなんだその目は！ｵｲｵｲｵｲ恋じゃん！え！恋してるじゃんその目は！いけませんね！となり購入しました。<br/>
-			それでは、今年も皆様にとって素晴らしい一年となりますように。
-		  </p>
+          <div className={styles.text}>
+            <p>
+              皆様におかれましては去年はどのような年だったでしょうか？私は10月までほぼ何もしませんでした。おかげで12月に全てのしわ寄せが来て、危うく年を越せなくなるところでした。いやー危ない所でした。<br/>
+			  それ以外だと去年は初めてフィギュアを買いました。
+			</p>
+            <LinkPreview url="https://furyu-hm.com/products/tnl-ks9sk3" />
+            <p>
+              ｳﾜｰなんだその目は！ｵｲｵｲｵｲ恋じゃん！え！恋してるじゃんその目は！お父さん聞いてないぞ！ｱーいけませんね！となり購入しました。一目惚れでした。届くのが楽しみです。<br/>
+			  それでは、今年も皆様にとって素晴らしい一年となりますように。</p>
+          </div>
         </section>
 
         <div className={styles.bottom}>

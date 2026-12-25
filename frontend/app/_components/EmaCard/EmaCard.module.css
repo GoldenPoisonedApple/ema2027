@@ -1,59 +1,68 @@
+/*
+ * 五角形の絵馬
+ * clip-path は border を描けないため、罫線色の層（::before）の上に 1 枚内側へ縮めた地色の層（::after）を重ねて枠線にする
+ * 影も clip-path で切り取られるため、box-shadow ではなく要素全体への drop-shadow で落とす
+ */
 .card {
+  --ema-roof: 44px;
+  --ema-shape: polygon(50% 0, 100% var(--ema-roof), 100% 100%, 0 100%, 0 var(--ema-roof));
+  --ema-border-color: var(--color-gold-light);
+  --ema-border-width: 1px;
+  --ema-face: var(--color-surface);
+
   position: relative;
   width: var(--ema-card-width);
   max-width: 100%;
   margin: 0 auto;
-  padding: 2.4rem 1.25rem 0.85rem;
-  background: var(--color-surface);
-  border: 1px solid var(--color-line);
-  box-shadow: var(--shadow-soft);
-  transition:
-    transform 0.25s ease,
-    box-shadow 0.25s ease,
-    border-color 0.25s ease;
+  padding: calc(var(--ema-roof) + 0.5rem) 1.25rem 0.85rem;
+  filter: drop-shadow(0 1px 1px rgba(42, 38, 34, 0.08)) drop-shadow(0 6px 10px rgba(42, 38, 34, 0.06));
+  transition: transform 0.25s ease;
 }
 
-/* 上部の山型の罫で絵馬の輪郭を暗示する */
-.roof {
+.card::before,
+.card::after {
+  content: "";
   position: absolute;
-  top: 0.35rem;
-  left: 0.6rem;
-  width: calc(100% - 1.2rem);
-  height: 28px;
-  overflow: visible;
+  clip-path: var(--ema-shape);
 }
 
-.roof polyline {
-  fill: none;
-  stroke: var(--color-gold);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
+.card::before {
+  inset: 0;
+  background: var(--ema-border-color);
+  transition: background-color 0.25s ease;
+}
+
+.card::after {
+  inset: var(--ema-border-width);
+  background: var(--ema-face);
 }
 
 /* 紐を通す穴 */
 .hole {
   position: absolute;
-  top: calc(0.35rem + 10px);
+  z-index: 1;
+  top: 16px;
   left: 50%;
-  width: 7px;
-  height: 7px;
-  border: 1px solid var(--color-gold);
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--ema-border-color);
   border-radius: 50%;
   background: var(--color-bg);
   transform: translateX(-50%);
 }
 
 .badge {
-  position: absolute;
-  top: 0.55rem;
-  right: 0.75rem;
-  font-size: 0.65rem;
+  position: relative;
+  z-index: 1;
+  font-size: 0.68rem;
   letter-spacing: 0.15em;
-  color: var(--color-murasaki);
+  color: var(--color-accent);
 }
 
 .content {
-  padding: 0.75rem 0.15rem 1rem;
+  position: relative;
+  z-index: 1;
+  padding: 0.35rem 0.15rem 1rem;
   font-size: 1.1rem;
   line-height: 1.9;
   letter-spacing: 0.06em;
@@ -62,6 +71,8 @@
 }
 
 .meta {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -77,16 +88,6 @@
   overflow-wrap: anywhere;
 }
 
-.author::before {
-  content: "";
-  display: inline-block;
-  width: 0.9em;
-  height: 1px;
-  margin-right: 0.4em;
-  vertical-align: middle;
-  background: var(--color-gold);
-}
-
 .time {
   margin-left: auto;
   font-size: 0.68rem;
@@ -96,22 +97,18 @@
 
 /* 自分の絵馬 */
 .mine {
-  border-color: var(--color-murasaki-light);
-  background: linear-gradient(var(--color-murasaki-tint), var(--color-surface) 3.5rem);
-}
-
-.mine .roof polyline {
-  stroke: var(--color-murasaki);
-}
-
-.mine .hole {
-  border-color: var(--color-murasaki);
+  --ema-border-color: var(--color-accent);
+  --ema-border-width: 2px;
+  --ema-face: linear-gradient(var(--color-accent-tint), var(--color-surface) 6rem);
 }
 
 .mine:hover {
   transform: translateY(-3px);
-  border-color: var(--color-murasaki);
-  box-shadow: 0 2px 4px rgba(75, 47, 94, 0.08), 0 12px 28px rgba(75, 47, 94, 0.14);
+}
+
+.mine:hover::before,
+.mine:has(:focus-visible)::before {
+  background: var(--color-accent-dark);
 }
 
 @media (prefers-reduced-motion: reduce) {
