@@ -1,0 +1,125 @@
+.card {
+  position: relative;
+  width: var(--ema-card-width);
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 2.4rem 1.25rem 0.85rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  box-shadow: var(--shadow-soft);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+/* 上部の山型の罫で絵馬の輪郭を暗示する */
+.roof {
+  position: absolute;
+  top: 0.35rem;
+  left: 0.6rem;
+  width: calc(100% - 1.2rem);
+  height: 28px;
+  overflow: visible;
+}
+
+.roof polyline {
+  fill: none;
+  stroke: var(--color-gold);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+/* 紐を通す穴 */
+.hole {
+  position: absolute;
+  top: calc(0.35rem + 10px);
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--color-gold);
+  border-radius: 50%;
+  background: var(--color-bg);
+  transform: translateX(-50%);
+}
+
+.badge {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.75rem;
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  color: var(--color-murasaki);
+}
+
+.content {
+  padding: 0.75rem 0.15rem 1rem;
+  font-size: 1.1rem;
+  line-height: 1.9;
+  letter-spacing: 0.06em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--color-line);
+}
+
+.author {
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  overflow-wrap: anywhere;
+}
+
+.author::before {
+  content: "";
+  display: inline-block;
+  width: 0.9em;
+  height: 1px;
+  margin-right: 0.4em;
+  vertical-align: middle;
+  background: var(--color-gold);
+}
+
+.time {
+  margin-left: auto;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: var(--color-ink-light);
+}
+
+/* 自分の絵馬 */
+.mine {
+  border-color: var(--color-murasaki-light);
+  background: linear-gradient(var(--color-murasaki-tint), var(--color-surface) 3.5rem);
+}
+
+.mine .roof polyline {
+  stroke: var(--color-murasaki);
+}
+
+.mine .hole {
+  border-color: var(--color-murasaki);
+}
+
+.mine:hover {
+  transform: translateY(-3px);
+  border-color: var(--color-murasaki);
+  box-shadow: 0 2px 4px rgba(75, 47, 94, 0.08), 0 12px 28px rgba(75, 47, 94, 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+
+  .mine:hover {
+    transform: none;
+  }
+}

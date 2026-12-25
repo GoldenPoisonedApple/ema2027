@@ -1,0 +1,102 @@
+.footer {
+  margin-top: auto;
+  color: #f1edf4;
+  background: var(--color-murasaki-dark);
+  border-top: 3px solid var(--color-gold);
+}
+
+.inner {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 2rem 3rem;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 3rem 1.5rem 2rem;
+}
+
+.heading {
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  color: var(--color-gold-light);
+  border-bottom: 1px solid rgba(205, 185, 133, 0.35);
+}
+
+.credits {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+}
+
+.credits > div {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.credits dt {
+  min-width: 7.5em;
+  color: rgba(241, 237, 244, 0.7);
+}
+
+.text {
+  font-size: 0.8rem;
+  line-height: 1.9;
+}
+
+.link {
+  padding: 0;
+  font-size: 0.8rem;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-color: rgba(205, 185, 133, 0.6);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.link:hover {
+  color: var(--color-gold-light);
+}
+
+.bottom {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(241, 237, 244, 0.15);
+}
+
+.copyright {
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  color: rgba(241, 237, 244, 0.6);
+}
+
+/* プライバシーポリシー本文（ダイアログ内に描画される） */
+.policySection + .policySection {
+  margin-top: 1.5rem;
+}
+
+.policySection h3 {
+  margin-bottom: 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--color-murasaki-dark);
+}
+
+.policySection p,
+.policySection li {
+  font-size: 0.85rem;
+  line-height: 1.9;
+}
+
+.policySection ul {
+  margin-top: 0.4rem;
+  padding-left: 1.4em;
+}

@@ -1,0 +1,45 @@
+.failure {
+  max-width: 480px;
+  margin: 2rem auto;
+  padding: 1rem 1.25rem;
+  text-align: center;
+  font-size: 0.9rem;
+  letter-spacing: 0.05em;
+  color: var(--color-danger);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-left: 3px solid var(--color-danger);
+}
+
+/* 読み込み中の仮カード */
+.skeletonGrid {
+  list-style: none;
+  column-width: var(--ema-card-width);
+  column-gap: 1.5rem;
+}
+
+.skeletonItem {
+  break-inside: avoid;
+  padding-bottom: 1.5rem;
+}
+
+.skeletonCard {
+  width: var(--ema-card-width);
+  max-width: 100%;
+  margin: 0 auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  animation: skeleton-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes skeleton-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeletonCard {
+    animation: none;
+  }
+}
