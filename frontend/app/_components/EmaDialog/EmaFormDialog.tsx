@@ -33,7 +33,7 @@ type EmaFormProps = {
 
 function EmaForm({ myDraft, onClose }: EmaFormProps) {
   const [state, formAction, isSaving] = useActionState(saveEmaAction, INITIAL_SAVE_EMA_FORM_STATE);
-  const [userName, setUserName] = useState(myDraft?.userName ?? "");
+  const [userName, setUserName] = useState(myDraft?.userName ?? "名無し");
   const [content, setContent] = useState(myDraft?.content ?? "");
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);

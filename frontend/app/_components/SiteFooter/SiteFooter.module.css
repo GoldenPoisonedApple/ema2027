@@ -1,8 +1,7 @@
 .footer {
   margin-top: auto;
-  color: #f6efe9;
-  background: var(--color-accent-dark);
-  border-top: 3px solid var(--color-gold);
+  color: var(--color-ink);
+  border-top: 1px solid var(--color-line);
 }
 
 /* 画面幅いっぱいまで伸ばす（上限幅を設けると広い画面で各欄が相対的に狭く見えるため） */
@@ -24,8 +23,8 @@
   font-size: 0.9rem;
   font-weight: 500;
   letter-spacing: 0.3em;
-  color: var(--color-gold-light);
-  border-bottom: 1px solid rgba(205, 185, 133, 0.35);
+  color: var(--color-accent-dark);
+  border-bottom: 1px solid var(--color-line);
 }
 
 .credits {
@@ -42,7 +41,7 @@
 .credits dt {
   flex-shrink: 0;
   min-width: 7.5em;
-  color: rgba(246, 239, 233, 0.7);
+  color: var(--color-ink-light);
 }
 
 .credits dd {
@@ -65,14 +64,14 @@
   color: inherit;
   text-decoration: underline;
   text-underline-offset: 0.2em;
-  text-decoration-color: rgba(205, 185, 133, 0.6);
+  text-decoration-color: var(--color-gold);
   background: none;
   border: none;
   cursor: pointer;
 }
 
 .link:hover {
-  color: var(--color-gold-light);
+  color: var(--color-accent);
 }
 
 .bottom {
@@ -83,13 +82,13 @@
   justify-content: space-between;
   gap: 0.5rem 1rem;
   padding-top: 1.25rem;
-  border-top: 1px solid rgba(246, 239, 233, 0.15);
+  border-top: 1px solid var(--color-line);
 }
 
 .copyright {
   font-size: 0.72rem;
   letter-spacing: 0.1em;
-  color: rgba(246, 239, 233, 0.6);
+  color: var(--color-ink-light);
 }
 
 /* プライバシーポリシー本文（ダイアログ内に描画される） */

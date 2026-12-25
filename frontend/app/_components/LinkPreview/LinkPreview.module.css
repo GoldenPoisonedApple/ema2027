@@ -1,19 +1,18 @@
-/* 置かれる地色を問わないよう、文字色は継承し、枠と背景は半透明にする */
 .card {
   display: flex;
   max-width: 640px;
   overflow: hidden;
   color: inherit;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(205, 185, 133, 0.45);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  box-shadow: var(--shadow-soft);
   transition:
     background-color 0.2s ease,
     border-color 0.2s ease;
 }
 
 .card:hover {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: var(--color-gold-light);
+  border-color: var(--color-gold);
 }
 
 .image {
@@ -21,7 +20,7 @@
   width: 38%;
   aspect-ratio: 1.91 / 1;
   object-fit: cover;
-  background: rgba(0, 0, 0, 0.15);
+  background: var(--color-bg);
 }
 
 .body {
