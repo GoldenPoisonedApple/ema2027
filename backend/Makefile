@@ -33,6 +33,7 @@ check:
 	$(MAKE) format
 	$(MAKE) lint
 	$(MAKE) test
+	$(MAKE) sqlx-prepare-check
 	cargo deny check
 
 
@@ -41,6 +42,7 @@ check:
 ci:
 	$(MAKE) lint
 	$(MAKE) test
+	$(MAKE) sqlx-prepare-check
 	cargo fmt --all -- --check
 
 
@@ -55,6 +57,7 @@ migrate-add:
 # マイグレーションの適用
 migrate:
 	sqlx migrate run
+	cargo sqlx prepare -- --all-targets
 
 # マイグレーションの取り消し
 migrate-revert:
@@ -64,6 +67,11 @@ migrate-revert:
 migrate-info:
 	sqlx migrate info
 
+# .sqlx が古くないか検査する。CI向け
+.PHONY: sqlx-prepare-check
+sqlx-prepare-check:
+	sqlx migrate run
+	cargo sqlx prepare --check -- --all-targets
 
 # ------------------------------
 # OpenAPI

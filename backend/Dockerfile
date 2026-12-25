@@ -82,6 +82,9 @@ RUN cargo chef cook --release --recipe-path recipe.json
 
 # ソースコードコピー
 COPY . .
+
+# ビルド時はDBにアクセスできないためオフラインモード
+ENV SQLX_OFFLINE=true
 # 本番ビルド
 RUN cargo build --release
 
