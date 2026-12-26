@@ -10,7 +10,7 @@ const notoSerifJp = Noto_Serif_JP({
 });
 
 const title = "2027年 | 絵馬";
-const description = "2027年は丁未(ひのと ひつじ)年、せっかくなので絵馬を奉納してみてはいかがでしょうか";
+const description = "馬は去年だって？まぁそんな細かいことはいいじゃない。もうネタが尽きかけてるんですよね。";
 
 export const metadata: Metadata = {
   // OGP 画像など絶対 URL が必要な項目の基準

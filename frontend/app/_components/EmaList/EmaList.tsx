@@ -15,9 +15,7 @@ export function EmaList({ emas }: Props) {
   if (emas.isEmpty()) {
     return (
       <p className={styles.empty}>
-        まだ絵馬は奉納されていません。
-        <br />
-        最初の一枚を掛けてみませんか。
+        まだ絵馬は奉納されていないようです。
       </p>
     );
   }
