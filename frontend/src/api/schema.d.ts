@@ -86,6 +86,10 @@ export interface components {
     schemas: {
         /** @description フロントから受け取る絵馬作成・更新用のリクエストボディ */
         CreateEmaRequest: {
+            /** @description ベストバイの説明 */
+            bestbuy_description: string;
+            /** @description ベストバイのURL */
+            bestbuy_url: string;
             /** @description 絵馬の内容。最大100文字 */
             content: string;
             /** @description 表示名。最大20文字 */
@@ -93,6 +97,8 @@ export interface components {
         };
         /** @description APIレスポンス用のDTO */
         EmaResponse: {
+            bestbuy_description: string;
+            bestbuy_url: string;
             content: string;
             /** Format: date-time */
             created_at: string;
