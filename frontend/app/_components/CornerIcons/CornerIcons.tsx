@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { SheepIcon } from "./SheepIcon";
 import styles from "./CornerIcons.module.css";
 
 /**
@@ -8,8 +9,8 @@ import styles from "./CornerIcons.module.css";
  */
 export function CornerIcons() {
   return (
-    <div className={styles.icons} aria-hidden="true">
-      <Image className={styles.left} src="/ヒツジアイコン.svg" alt="" width={512} height={512} loading="eager" />
+    <div className={styles.icons}>
+      <SheepIcon className={styles.left} />
       <Image
         className={styles.right}
         src="/新年に鏡モチのフリーアイコン.svg"
@@ -17,6 +18,7 @@ export function CornerIcons() {
         width={512}
         height={512}
         loading="eager"
+        aria-hidden="true"
       />
     </div>
   );

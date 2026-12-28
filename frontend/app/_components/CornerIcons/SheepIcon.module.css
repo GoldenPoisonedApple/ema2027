@@ -1,0 +1,98 @@
+/* 装飾アイコンと同じ位置に置き、見た目は変えずに押せるようにする */
+.sheep {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  line-height: 0;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.bubbles {
+  position: absolute;
+  top: 0;
+  left: calc(100% + 4px);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: max-content;
+  pointer-events: none;
+}
+
+.bubble {
+  position: relative;
+  padding: 0.12rem 0.45rem 0.16rem;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  line-height: 1.45;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: min(22rem, calc(100vw - 4.5rem));
+  box-shadow: var(--shadow-soft);
+  /* 実際の長さは SheepIcon が文言ごとに上書きする */
+  animation: sheep-bleat var(--sheep-bubble-duration, 2.4s) ease-out forwards;
+}
+
+/* 連打時に吹き出しが重ならないよう、残っている段に合わせて位置を振り直す */
+.bubble:nth-child(even) {
+  margin-left: 10px;
+}
+
+@keyframes sheep-bleat {
+  0% {
+    opacity: 0;
+    transform: translate(0, 6px) scale(0.86);
+  }
+  14% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  72% {
+    opacity: 1;
+    transform: translate(4px, -3px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(10px, -8px) scale(1.04);
+  }
+}
+
+@media (max-width: 768px) {
+  .bubble {
+    font-size: 0.64rem;
+    max-width: min(14.5rem, calc(100vw - 3.5rem));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble {
+    animation: sheep-bleat-still var(--sheep-bubble-duration, 2.4s) ease-out forwards;
+  }
+}
+
+@keyframes sheep-bleat-still {
+  0% {
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  72% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}

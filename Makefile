@@ -28,6 +28,11 @@ prod:
 down:
 	docker compose $(COMPOSE_DEV) down
 
+# 稼働状況
+.PHONY: ps
+ps:
+	docker compose $(COMPOSE_DEV) ps
+
 # ログ監視
 .PHONY: logs
 logs:

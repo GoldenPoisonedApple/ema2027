@@ -2,6 +2,7 @@
   position: absolute;
   top: 0;
   left: 0;
+  z-index: 2;
   width: 100%;
   pointer-events: none;
 }
@@ -16,6 +17,8 @@
 .left {
   left: 20px;
   width: 60px;
+  /* 親は装飾のためクリックを通さない。ヒツジだけ押せるようにする */
+  pointer-events: auto;
 }
 
 .right {
