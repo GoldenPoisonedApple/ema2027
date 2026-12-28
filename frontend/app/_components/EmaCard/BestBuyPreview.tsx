@@ -20,6 +20,7 @@ type Props = {
 /**
  * ベストバイの URL を OGP カードで表示する
  * 一覧の全件で取得すると重いため、絵馬を初めて裏返したときにだけ取得する
+ * 取得中は枠内に Loading を表示する
  * 取得できない場合は URL をそのままリンクとして表示する
  * いずれのリンクも移動先の URL を確認してから開く
  */
@@ -44,8 +45,8 @@ export function BestBuyPreview({ url }: Props) {
 
   if (result === null || result.url !== url) {
     return (
-      <div className={styles.skeleton} role="status">
-        <span className="visually-hidden">リンク先を読み込んでいます</span>
+      <div className={styles.loading} role="status" aria-live="polite">
+        Loading
       </div>
     );
   }
