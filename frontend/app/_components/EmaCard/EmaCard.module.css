@@ -13,6 +13,8 @@
   --ema-border-color: var(--color-gold-light);
   --ema-border-width: 1px;
   --ema-face: var(--color-surface);
+  /* 裏面の OGP 枠。読み込み前後で同じ高さにして段組みのガタつきを抑える */
+  --ema-ogp-slot-height: 15.75rem;
 
   position: relative;
   width: var(--ema-card-width);
@@ -23,16 +25,11 @@
   transition: transform 0.25s ease;
 }
 
-/*
- * 表裏を重ね、高さは見えている面に合わせる
- * 大きい方の面にそろえると、OGP 画像を含む裏面に引きずられて表面の下に大きな空白ができるため、
- * 見えていない面は absolute にしてレイアウトから外す（裏返した瞬間にカードの高さが切り替わる）
- */
+/* 表裏を同じセルに重ね、高さは常に大きい方の面にそろえる（裏返してもカード全体の高さを変えない） */
 .inner {
-  position: relative;
   display: grid;
   transform-style: preserve-3d;
-  transition: transform 0.7s cubic-bezier(0.45, 0.05, 0.25, 1);
+  transition: transform 0.38s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .flipped .inner {
@@ -50,12 +47,6 @@
 
 .back {
   transform: rotateY(180deg);
-}
-
-.flippable:not(.flipped) .back,
-.flipped .front {
-  position: absolute;
-  inset: 0 0 auto;
 }
 
 .face::before,
@@ -184,8 +175,12 @@
   overflow-wrap: anywhere;
 }
 
+/* URL がある裏面は OGP 枠の高さを先に確保し、取得後も同じ高さのままにする */
 .bestBuyLink {
-  padding-bottom: 1rem;
+  position: relative;
+  z-index: 1;
+  height: var(--ema-ogp-slot-height);
+  margin-bottom: 0.25rem;
 }
 
 /* 裏返せる絵馬 */

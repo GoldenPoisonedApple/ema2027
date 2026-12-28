@@ -12,9 +12,17 @@ export type Ogp = {
   readonly siteName: string | null;
 };
 
-const FETCH_TIMEOUT_MS = 5_000;
-/** リダイレクト先も検査するため自前で追う。無限ループを避けるため回数を制限する */
-const MAX_REDIRECTS = 3;
+/** 短縮 URL の多段リダイレクトやレスポンスの遅い EC サイト向け */
+const FETCH_TIMEOUT_MS = 15_000;
+/** リダイレクト先も検査するため自前で追う。短縮 URL（amzn.asia など）は連鎖が長いことがある */
+const MAX_REDIRECTS = 10;
+/** ボット扱いで HTML を返さないサイト向け（Amazon など） */
+const FETCH_HEADERS: Readonly<Record<string, string>> = {
+  Accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8",
+  "Accept-Language": "ja,en-US;q=0.9,en;q=0.8",
+  "User-Agent":
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
+};
 /** OGP は head 内にあるため、巨大なページは先頭だけ読めば足りる */
 const MAX_HTML_BYTES = 1024 * 1024;
 const ALLOWED_PROTOCOLS: ReadonlySet<string> = new Set(["http:", "https:"]);
@@ -37,22 +45,31 @@ export async function fetchOgp(url: string): Promise<Ogp | null> {
 
 async function fetchAndParse(url: string): Promise<Ogp | null> {
   try {
-    const response = await fetchPublic(url);
-    if (response === null || !response.ok) {
+    const fetched = await fetchPublic(url);
+    if (fetched === null) {
       return null;
     }
-    const meta = extractMetaTags(await readTextUpTo(response, MAX_HTML_BYTES));
+    if (!fetched.response.ok) {
+      return null;
+    }
+    const { response, pageUrl } = fetched;
+    const html = await readTextUpTo(response, MAX_HTML_BYTES);
+    const meta = extractMetaTags(html);
 
-    const title = meta.get("og:title") ?? meta.get("twitter:title");
-    if (title === undefined) {
+    const title =
+      meta.get("og:title") ??
+      meta.get("twitter:title") ??
+      meta.get("title") ??
+      extractDocumentTitle(html);
+    if (title === undefined || title.length === 0) {
       return null;
     }
     const image = meta.get("og:image") ?? meta.get("twitter:image");
     return {
-      url,
+      url: pageUrl,
       title,
       description: meta.get("og:description") ?? meta.get("description") ?? null,
-      image: image !== undefined ? resolveUrl(image, url) : null,
+      image: image !== undefined ? resolveUrl(image, pageUrl) : null,
       siteName: meta.get("og:site_name") ?? null,
     };
   } catch {
@@ -64,7 +81,7 @@ async function fetchAndParse(url: string): Promise<Ogp | null> {
  * 公開アドレスのホストだけを取得する
  * リダイレクトは自動で追わず、移動先ごとにスキームとホストを検査し直す
  */
-async function fetchPublic(url: string): Promise<Response | null> {
+async function fetchPublic(url: string): Promise<{ readonly response: Response; readonly pageUrl: string } | null> {
   const signal = AbortSignal.timeout(FETCH_TIMEOUT_MS);
   let current = new URL(url);
   for (let redirects = 0; redirects <= MAX_REDIRECTS; redirects++) {
@@ -72,13 +89,13 @@ async function fetchPublic(url: string): Promise<Response | null> {
       return null;
     }
     const response = await fetch(current, {
-      headers: { Accept: "text/html" },
+      headers: FETCH_HEADERS,
       redirect: "manual",
       signal,
     });
     const location = response.headers.get("location");
     if (response.status < 300 || response.status >= 400 || location === null) {
-      return response;
+      return { response, pageUrl: current.toString() };
     }
     await response.body?.cancel();
     current = new URL(location, current);
@@ -123,6 +140,15 @@ function extractMetaTags(html: string): Map<string, string> {
 function attributeOf(tag: string, name: string): string | null {
   const match = new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, "i").exec(tag);
   return match === null ? null : (match[1] ?? match[2] ?? null);
+}
+
+/** og:title が無いページ向けの最終手段 */
+function extractDocumentTitle(html: string): string | undefined {
+  const match = /<title\b[^>]*>([\s\S]*?)<\/title>/i.exec(html);
+  if (match === null) {
+    return undefined;
+  }
+  return decodeEntities(match[1].replace(/<[^>]+>/g, "").trim());
 }
 
 function decodeEntities(text: string): string {

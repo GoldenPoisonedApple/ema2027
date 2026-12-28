@@ -1,12 +1,14 @@
 /*
  * 絵馬の裏面に収める OGP カード
- * 絵馬は横幅が狭いため、LinkPreview と異なり常に画像を上に置く
- * 裏返しボタンより上に重ね、クリックをリンクとして扱う
+ * 親の .bestBuyLink が --ema-ogp-slot-height で高さを固定している
  */
 .card,
-.fallback {
+.fallback,
+.skeleton {
   position: relative;
   z-index: 3;
+  box-sizing: border-box;
+  height: 100%;
 }
 
 .card {
@@ -24,7 +26,9 @@
 }
 
 .image {
+  flex: 0 0 auto;
   width: 100%;
+  max-height: 42%;
   aspect-ratio: 1.91 / 1;
   object-fit: cover;
   background: var(--color-bg);
@@ -32,13 +36,16 @@
 
 .body {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: 0.2rem;
-  min-width: 0;
+  min-height: 0;
   padding: 0.6rem 0.75rem;
+  overflow: hidden;
 }
 
 .siteName {
+  flex: 0 0 auto;
   font-size: 0.66rem;
   letter-spacing: 0.05em;
   opacity: 0.7;
@@ -64,18 +71,21 @@
 }
 
 .fallback {
-  display: inline-block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem;
   font-size: 0.8rem;
   color: inherit;
+  text-align: center;
   text-decoration: underline;
   text-underline-offset: 0.2em;
   overflow-wrap: anywhere;
+  border: 1px solid var(--color-line);
+  background: var(--color-bg);
 }
 
 .skeleton {
-  position: relative;
-  z-index: 1;
-  height: 9rem;
   background: var(--color-bg);
   border: 1px solid var(--color-line);
   animation: preview-pulse 1.6s ease-in-out infinite;
