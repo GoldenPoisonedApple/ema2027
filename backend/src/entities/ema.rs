@@ -119,8 +119,8 @@ pub struct CreateEmaRequest {
     /// 表示名。最大20文字
     #[schema(max_length = 20)]
     pub user_name: String,
-    /// 絵馬の内容。最大50文字
-    #[schema(max_length = 50)]
+    /// 絵馬の内容。最大100文字
+    #[schema(max_length = 100)]
     pub content: String,
 }
 

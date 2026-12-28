@@ -7,7 +7,7 @@ import { EmaValidationError } from "./errors";
  * 改行を許可する複数行テキスト
  */
 export class EmaContent {
-  static readonly MAX_LENGTH = 50;
+  static readonly MAX_LENGTH = 100;
 
   private constructor(readonly value: string) {}
 
