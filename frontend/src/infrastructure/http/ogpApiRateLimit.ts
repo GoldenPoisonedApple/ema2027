@@ -4,7 +4,7 @@ import { clientIpForRateLimit } from "../clientIp";
 import { consumeFixedWindowRateLimit } from "./fixedWindowRateLimit";
 
 /** 1 クライアントあたりの OGP 取得回数（外向き fetch が重いため厳しめ） */
-const OGP_REQUESTS_PER_WINDOW = 6;
+const OGP_REQUESTS_PER_WINDOW = 10;
 const OGP_WINDOW_MS = 60_000;
 
 /**
