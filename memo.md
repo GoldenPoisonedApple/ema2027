@@ -1,5 +1,6 @@
 # ToDO
-画像URL貼れるようにしたい
+OGP画像読み込み時にOGP画像の所にLoading出したい
+
 
 自動リリース Webhookで受け取る方法があるらしい
 
@@ -106,3 +107,18 @@ DNS Rebinding: DNSで安全と判定したドメインが、接続時には別�
 - 接続先IPがプライベートアドレスやループバックアドレスでないことを確認する。
 - リダイレクト先についても同様の検証を行う。
 - 可能であれば許可したドメインのみアクセスする（Allow List）。
+
+
+1. クライアント IP の取り方
+問題
+ブラウザやクライアントが 任意の X-Forwarded-For を付けられる経路だと、表示上の IP を毎回変えて制限をすり抜けられる。Cloudflare Tunnel 利用時、本当の閲覧者 IP は通常 CF-Connecting-IP に載る。X-Forwarded-For は経路や設定次第で信用しづらい。
+~> src/infrastructure/clientIp.ts で IP を一本化し、createEmaRepository からバックエンドへ渡す forwardedFor に使う。
+
+2. /api/ogp は 認証なし で、1 回あたり 最大約 15 秒・最大 1MB の外向き HTTP が走る
+ogpApiRateLimit.ts で IP あたり 60 秒に 6 回まで
+
+3. ヘッダー
+- X-Content-Type-Options: nosniff: ブラウザに「宣言された Content-Type 以外の解釈（スニッフィング）をするな」と指示。自サイトの HTML/JSON 配信では 想定外の実行コンテキストを減らす補助。
+- Referrer-Policy: strict-origin-when-cross-origin: 同一オリジンでは URL 付き Referer を送り、クロスオリジンではオリジンだけ（HTTPS→HTTP では送らない等）。外部リンクや OGP 周りで パスやクエリの不要な漏えいを抑える。
+- X-Frame-Options: DENY（レガシーだが互換のため併記）: このページを 他サイトの iframe に載せない（クリックジャック対策）。
+- Content-Security-Policy: frame-ancestors 'none': CSP 版の 埋め込み禁止。対応ブラウザではこちらが効く。X-Frame-Options と二重は「古い／新しい UA どちらでも埋め込みを止めたい」ため。

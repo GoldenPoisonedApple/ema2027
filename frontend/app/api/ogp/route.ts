@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { BestBuyUrl } from "@/src/domain/ema/BestBuyUrl";
+import { ogpRateLimitResponse } from "@/src/infrastructure/http/ogpApiRateLimit";
 import { fetchOgp } from "@/src/infrastructure/ogp/fetchOgp";
 
 /**
@@ -8,6 +9,11 @@ import { fetchOgp } from "@/src/infrastructure/ogp/fetchOgp";
  * 取得できなかった場合は null を返し、クライアント側で URL のリンク表示に切り替える
  */
 export async function GET(request: NextRequest): Promise<Response> {
+  const limited = ogpRateLimitResponse(request.headers);
+  if (limited !== null) {
+    return limited;
+  }
+
   const raw = request.nextUrl.searchParams.get("url") ?? "";
   const url = BestBuyUrl.parse(raw);
   if (!url.ok || url.value.isEmpty()) {
