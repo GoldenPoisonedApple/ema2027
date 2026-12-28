@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ExternalLinkConfirm } from "../ExternalLinkConfirm/ExternalLinkConfirm";
 import styles from "./BestBuyPreview.module.css";
 import { useEmaFlip } from "./EmaFlipper";
 
@@ -20,6 +21,7 @@ type Props = {
  * ベストバイの URL を OGP カードで表示する
  * 一覧の全件で取得すると重いため、絵馬を初めて裏返したときにだけ取得する
  * 取得できない場合は URL をそのままリンクとして表示する
+ * いずれのリンクも移動先の URL を確認してから開く
  */
 export function BestBuyPreview({ url }: Props) {
   const { hasFlipped } = useEmaFlip();
@@ -51,14 +53,14 @@ export function BestBuyPreview({ url }: Props) {
   const { ogp } = result;
   if (ogp === null) {
     return (
-      <a className={styles.fallback} href={url} target="_blank" rel="noopener noreferrer">
+      <ExternalLinkConfirm className={styles.fallback} href={url}>
         {url}
-      </a>
+      </ExternalLinkConfirm>
     );
   }
 
   return (
-    <a className={styles.card} href={url} target="_blank" rel="noopener noreferrer">
+    <ExternalLinkConfirm className={styles.card} href={url}>
       {ogp.image !== null && (
         // 任意の外部ホストの画像を表示するため next/image（remotePatterns の列挙が必要）は使わない
         // eslint-disable-next-line @next/next/no-img-element
@@ -69,6 +71,6 @@ export function BestBuyPreview({ url }: Props) {
         <span className={styles.title}>{ogp.title}</span>
         {ogp.description !== null && <span className={styles.description}>{ogp.description}</span>}
       </span>
-    </a>
+    </ExternalLinkConfirm>
   );
 }

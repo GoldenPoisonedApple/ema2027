@@ -64,7 +64,13 @@ async function fetchAndParse(url: string): Promise<Ogp | null> {
     if (title === undefined || title.length === 0) {
       return null;
     }
-    const image = meta.get("og:image") ?? meta.get("twitter:image");
+    const image =
+      meta.get("og:image") ??
+      meta.get("og:image:secure_url") ??
+      meta.get("og:image:url") ??
+      meta.get("twitter:image") ??
+      meta.get("twitter:image:src") ??
+      extractFallbackImage(html);
     return {
       url: pageUrl,
       title,
@@ -140,6 +146,33 @@ function extractMetaTags(html: string): Map<string, string> {
 function attributeOf(tag: string, name: string): string | null {
   const match = new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, "i").exec(tag);
   return match === null ? null : (match[1] ?? match[2] ?? null);
+}
+
+/**
+ * og:image が無いページ向けの代替画像
+ * 1. <link rel="image_src">（古い共有用の慣習）
+ * 2. Amazon の商品ページの主画像（og:image を出さず、<img id="landingImage"> に高解像度版を持つ）
+ */
+function extractFallbackImage(html: string): string | undefined {
+  for (const [tag] of html.matchAll(/<link\b[^>]*>/gi)) {
+    if (attributeOf(tag, "rel")?.toLowerCase() === "image_src") {
+      const href = attributeOf(tag, "href");
+      if (href !== null) return decodeEntities(href);
+    }
+  }
+
+  const landing = /<img\b[^>]*\bid\s*=\s*["']landingImage["'][^>]*>/i.exec(html)?.[0];
+  if (landing !== undefined) {
+    const hires = attributeOf(landing, "data-old-hires");
+    if (hires !== null && hires.length > 0) return decodeEntities(hires);
+    // data-a-dynamic-image は {"URL":[幅,高さ], ...} の JSON（属性内なので &quot; でエスケープされている）
+    const dynamic = attributeOf(landing, "data-a-dynamic-image");
+    const first = dynamic !== null ? /https?:\/\/[^"&]+/.exec(decodeEntities(dynamic))?.[0] : undefined;
+    if (first !== undefined) return first;
+    const src = attributeOf(landing, "src");
+    if (src !== null && !src.startsWith("data:")) return decodeEntities(src);
+  }
+  return undefined;
 }
 
 /** og:title が無いページ向けの最終手段 */

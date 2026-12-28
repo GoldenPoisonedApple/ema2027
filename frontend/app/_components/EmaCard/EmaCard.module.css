@@ -176,9 +176,10 @@
 }
 
 /* URL がある裏面は OGP 枠の高さを先に確保し、取得後も同じ高さのままにする */
+/* リンクを押せるよう、裏返しボタン（z-index: 2）より上に重ねる */
 .bestBuyLink {
   position: relative;
-  z-index: 1;
+  z-index: 3;
   height: var(--ema-ogp-slot-height);
   margin-bottom: 0.25rem;
 }
