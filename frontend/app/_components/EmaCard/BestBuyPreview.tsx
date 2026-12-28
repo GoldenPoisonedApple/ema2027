@@ -72,12 +72,18 @@ function OgpImage({ src }: { readonly src: string }) {
   );
 }
 
+/** /api/ogp の固定窓（秒）。Retry-After が秒として読めないときの待ちにも使う */
+const OGP_RATE_LIMIT_WINDOW_SECONDS = 60;
+/** 429 の再取得回数。これを超えて制限が続く場合は URL 表示に切り替える */
+const OGP_RATE_LIMIT_MAX_RETRIES = 3;
+
 /**
  * ベストバイの URL を OGP カードで表示する
  * 一覧の全件で取得すると重いため、絵馬を初めて裏返したときにだけ取得する
  * 取得中は枠内に Loading を表示する
  * 画像だけ遅いときは、画像の位置に Loading を出す
  * レート制限（429）のあいだは結果を確定せず、Retry-After のあと再取得する。それまでは Loading のまま
+ * 再取得しても制限が続く場合は打ち切り、URL をそのままリンクとして表示する
  * 取得できない場合は URL をそのままリンクとして表示する
  * いずれのリンクも移動先の URL を確認してから開く
  */
@@ -93,6 +99,7 @@ export function BestBuyPreview({ url }: Props) {
     const controller = new AbortController();
     let retryTimer: number | undefined;
     let cancelled = false;
+    let rateLimitRetries = 0;
 
     const load = () => {
       fetch(`/api/ogp?url=${encodeURIComponent(url)}`, { signal: controller.signal })
@@ -100,9 +107,18 @@ export function BestBuyPreview({ url }: Props) {
           if (cancelled) return;
           // 429 を OGP 不在として保存すると、窓が空いてもこの表示のあいだ再取得されない
           if (response.status === 429) {
+            if (rateLimitRetries >= OGP_RATE_LIMIT_MAX_RETRIES) {
+              setResult({ url, ogp: null });
+              return;
+            }
+            rateLimitRetries += 1;
             const header = response.headers.get("Retry-After");
             const seconds = header === null ? Number.NaN : Number(header);
-            const waitSeconds = Number.isFinite(seconds) && seconds >= 1 ? Math.min(seconds, 60) : 1;
+            // 秒として読めない値は窓の長さだけ待つ。短い待ちだと制限中に再送し続ける
+            const waitSeconds =
+              Number.isFinite(seconds) && seconds >= 1
+                ? Math.min(seconds, OGP_RATE_LIMIT_WINDOW_SECONDS)
+                : OGP_RATE_LIMIT_WINDOW_SECONDS;
             retryTimer = window.setTimeout(load, waitSeconds * 1000);
             return;
           }
