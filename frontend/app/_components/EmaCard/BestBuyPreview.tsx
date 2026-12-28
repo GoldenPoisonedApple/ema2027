@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ExternalLinkConfirm } from "../ExternalLinkConfirm/ExternalLinkConfirm";
 import styles from "./BestBuyPreview.module.css";
 import { useEmaFlip } from "./EmaFlipper";
@@ -17,10 +17,66 @@ type Props = {
   readonly url: string;
 };
 
+type ImageStatus = "loading" | "loaded" | "error";
+
+/**
+ * OGP 画像
+ * 外部ホストの画像はメタデータより遅れて届くことがあるため、枠を先に確保して Loading を出す
+ * 失敗したら枠ごと消し、画像なしのカードと同じ並びに戻す
+ * 裏面を開いた時点で枠は見えている。lazy のままだと読み込み開始まで Loading が残る
+ */
+/** これより短い待ちでは文字を出さない。キャッシュ済み画像の点滅を避ける */
+const IMAGE_LOADING_LABEL_DELAY_MS = 200;
+
+function OgpImage({ src }: { readonly src: string }) {
+  const ref = useRef<HTMLImageElement>(null);
+  const [status, setStatus] = useState<ImageStatus>("loading");
+  const [showLabel, setShowLabel] = useState(false);
+
+  useEffect(() => {
+    const image = ref.current;
+    // キャッシュ済みは onLoad を付けるより先に complete になる
+    if (image?.complete) {
+      setStatus(image.naturalWidth > 0 ? "loaded" : "error");
+    }
+  }, [src]);
+
+  useEffect(() => {
+    if (status !== "loading") return;
+    const timer = window.setTimeout(() => setShowLabel(true), IMAGE_LOADING_LABEL_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [status]);
+
+  if (status === "error") return null;
+
+  return (
+    <span className={styles.imageSlot}>
+      {/* 任意の外部ホストの画像を表示するため next/image（remotePatterns の列挙が必要）は使わない */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        ref={ref}
+        className={styles.image}
+        src={src}
+        alt=""
+        loading="eager"
+        referrerPolicy="no-referrer"
+        onLoad={() => setStatus("loaded")}
+        onError={() => setStatus("error")}
+      />
+      {status === "loading" && showLabel && (
+        <span className={styles.imageLoading} role="status">
+          Loading
+        </span>
+      )}
+    </span>
+  );
+}
+
 /**
  * ベストバイの URL を OGP カードで表示する
  * 一覧の全件で取得すると重いため、絵馬を初めて裏返したときにだけ取得する
  * 取得中は枠内に Loading を表示する
+ * 画像だけ遅いときは、画像の位置に Loading を出す
  * 取得できない場合は URL をそのままリンクとして表示する
  * いずれのリンクも移動先の URL を確認してから開く
  */
@@ -62,11 +118,7 @@ export function BestBuyPreview({ url }: Props) {
 
   return (
     <ExternalLinkConfirm className={styles.card} href={url}>
-      {ogp.image !== null && (
-        // 任意の外部ホストの画像を表示するため next/image（remotePatterns の列挙が必要）は使わない
-        // eslint-disable-next-line @next/next/no-img-element
-        <img className={styles.image} src={ogp.image} alt="" loading="lazy" referrerPolicy="no-referrer" />
-      )}
+      {ogp.image !== null && <OgpImage key={ogp.image} src={ogp.image} />}
       <span className={styles.body}>
         {ogp.siteName !== null && <span className={styles.siteName}>{ogp.siteName}</span>}
         <span className={styles.title}>{ogp.title}</span>
