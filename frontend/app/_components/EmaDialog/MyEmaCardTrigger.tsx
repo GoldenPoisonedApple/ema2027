@@ -9,7 +9,7 @@ import styles from "./MyEmaCardTrigger.module.css";
  *
  * カード全面のクリックは裏返しに割り当てたため、現在は「あなたの絵馬」バッジをボタンにしている
  * 裏返しボタンより上に重ね、表裏の両面に置く
- * 文字だけでは押せることが伝わりにくいため、ペンのアイコンを添える
+ * 文字だけでは押せることが伝わりにくいため、ペンのアイコンとボタンらしい枠で示す
  */
 export function MyEmaCardTrigger() {
   const { openForm } = useEmaDialog();

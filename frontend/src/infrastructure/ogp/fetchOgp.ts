@@ -182,9 +182,6 @@ function extractDocumentTitle(html: string): string | undefined {
     return undefined;
   }
   return decodeEntities(match[1].replace(/<[^>]+>/g, "").trim());
-}
-
-function decodeEntities(text: string): string {
   return text
     .replace(/&quot;/g, '"')
     .replace(/&#0?39;/g, "'")

@@ -34,13 +34,15 @@ export function EmaCard({ ema, action }: Props) {
   const front = (
     <>
       <span className={styles.hole} aria-hidden="true" />
-      {badge}
+      <div className={styles.topRow}>
+        {badge}
+        {ema.canFlip() && (
+          <p className={styles.flipHint} aria-hidden="true">
+            裏にベストバイあり
+          </p>
+        )}
+      </div>
       <p className={styles.content}>{ema.content.value}</p>
-      {ema.canFlip() && (
-        <p className={styles.flipHint} aria-hidden="true">
-          裏にベストバイあり
-        </p>
-      )}
       {meta}
     </>
   );

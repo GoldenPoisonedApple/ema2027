@@ -105,6 +105,18 @@
   color: var(--color-accent);
 }
 
+/* 穴の下の上段（自分の絵馬バッジ・裏にベストバイあり） */
+.topRow {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 0.5rem;
+  margin-bottom: 0.15rem;
+}
+
 .content {
   position: relative;
   z-index: 1;
@@ -143,12 +155,9 @@
   color: var(--color-ink-light);
 }
 
-/* 表面の右下に、裏にベストバイが書かれていることを示す */
+/* 表面の上段に、裏にベストバイが書かれていることを示す */
 .flipHint {
-  position: relative;
-  z-index: 1;
-  align-self: flex-end;
-  margin: -0.4rem 0 0.6rem;
+  margin: 0;
   font-size: 0.66rem;
   letter-spacing: 0.12em;
   color: var(--color-gold);
