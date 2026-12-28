@@ -1,3 +1,4 @@
+import type { BestBuy } from "./BestBuy";
 import { EmaContent } from "./EmaContent";
 import { UserName } from "./UserName";
 
@@ -8,11 +9,14 @@ import { UserName } from "./UserName";
 export type EmaDraft = {
   readonly content: string;
   readonly userName: string;
+  readonly bestBuyDescription: string;
+  readonly bestBuyUrl: string;
 };
 
 type EmaProps = {
   readonly content: EmaContent;
   readonly author: UserName;
+  readonly bestBuy: BestBuy;
   readonly createdAt: Date;
   readonly updatedAt: Date;
   readonly isMine: boolean;
@@ -37,6 +41,10 @@ export class Ema {
     return this.props.author;
   }
 
+  get bestBuy(): BestBuy {
+    return this.props.bestBuy;
+  }
+
   get createdAt(): Date {
     return this.props.createdAt;
   }
@@ -59,7 +67,17 @@ export class Ema {
     return this.props.isMine;
   }
 
+  /** 裏にベストバイが書かれている絵馬だけ裏返して見られる */
+  canFlip(): boolean {
+    return this.props.bestBuy.hasContent();
+  }
+
   toDraft(): EmaDraft {
-    return { content: this.props.content.value, userName: this.props.author.value };
+    return {
+      content: this.props.content.value,
+      userName: this.props.author.value,
+      bestBuyDescription: this.props.bestBuy.description.value,
+      bestBuyUrl: this.props.bestBuy.url.value,
+    };
   }
 }

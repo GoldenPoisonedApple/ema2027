@@ -1,6 +1,7 @@
 import "server-only";
 
 import { cacheLife } from "next/cache";
+import { isPublicHost } from "./isPublicHost";
 
 /** リンク先ページの OGP 情報 */
 export type Ogp = {
@@ -12,6 +13,11 @@ export type Ogp = {
 };
 
 const FETCH_TIMEOUT_MS = 5_000;
+/** リダイレクト先も検査するため自前で追う。無限ループを避けるため回数を制限する */
+const MAX_REDIRECTS = 3;
+/** OGP は head 内にあるため、巨大なページは先頭だけ読めば足りる */
+const MAX_HTML_BYTES = 1024 * 1024;
+const ALLOWED_PROTOCOLS: ReadonlySet<string> = new Set(["http:", "https:"]);
 
 /**
  * リンク先ページの HTML から OGP 情報を取得する
@@ -31,14 +37,11 @@ export async function fetchOgp(url: string): Promise<Ogp | null> {
 
 async function fetchAndParse(url: string): Promise<Ogp | null> {
   try {
-    const response = await fetch(url, {
-      headers: { Accept: "text/html" },
-      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-    });
-    if (!response.ok) {
+    const response = await fetchPublic(url);
+    if (response === null || !response.ok) {
       return null;
     }
-    const meta = extractMetaTags(await response.text());
+    const meta = extractMetaTags(await readTextUpTo(response, MAX_HTML_BYTES));
 
     const title = meta.get("og:title") ?? meta.get("twitter:title");
     if (title === undefined) {
@@ -55,6 +58,53 @@ async function fetchAndParse(url: string): Promise<Ogp | null> {
   } catch {
     return null;
   }
+}
+
+/**
+ * 公開アドレスのホストだけを取得する
+ * リダイレクトは自動で追わず、移動先ごとにスキームとホストを検査し直す
+ */
+async function fetchPublic(url: string): Promise<Response | null> {
+  const signal = AbortSignal.timeout(FETCH_TIMEOUT_MS);
+  let current = new URL(url);
+  for (let redirects = 0; redirects <= MAX_REDIRECTS; redirects++) {
+    if (!ALLOWED_PROTOCOLS.has(current.protocol) || !(await isPublicHost(current))) {
+      return null;
+    }
+    const response = await fetch(current, {
+      headers: { Accept: "text/html" },
+      redirect: "manual",
+      signal,
+    });
+    const location = response.headers.get("location");
+    if (response.status < 300 || response.status >= 400 || location === null) {
+      return response;
+    }
+    await response.body?.cancel();
+    current = new URL(location, current);
+  }
+  return null;
+}
+
+/** 本文を上限バイト数まで読み、残りは捨てる */
+async function readTextUpTo(response: Response, maxBytes: number): Promise<string> {
+  if (response.body === null) {
+    return "";
+  }
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let text = "";
+  let bytes = 0;
+  while (bytes < maxBytes) {
+    const { done, value } = await reader.read();
+    if (done) {
+      return text + decoder.decode();
+    }
+    bytes += value.byteLength;
+    text += decoder.decode(value, { stream: true });
+  }
+  await reader.cancel();
+  return text + decoder.decode();
 }
 
 /** <meta property|name="..." content="..."> を属性の順序に依らず抽出する（最初に現れた値を採用） */
@@ -87,7 +137,12 @@ function decodeEntities(text: string): string {
 /** og:image が相対パスの場合はページ URL を基準に解決する */
 function resolveUrl(target: string, base: string): string | null {
   try {
-    return new URL(target, base).toString();
+    const resolved = new URL(target, base);
+    // 利用者が入力したページ由来の値のため、data: や javascript: などは捨てる
+    if (!ALLOWED_PROTOCOLS.has(resolved.protocol)) {
+      return null;
+    }
+    return resolved.toString();
   } catch {
     return null;
   }

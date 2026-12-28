@@ -2,6 +2,10 @@
  * 五角形の絵馬
  * clip-path は border を描けないため、罫線色の層（::before）の上に 1 枚内側へ縮めた地色の層（::after）を重ねて枠線にする
  * 影も clip-path で切り取られるため、box-shadow ではなく要素全体への drop-shadow で落とす
+ *
+ * 裏返しは .inner を rotateY で回し、表裏の .face を背面非表示で重ねて実現する
+ * filter や clip-path を回転する要素自身に付けると 3D が平面化されるため、
+ * drop-shadow は外側の .card、五角形の層は各 .face に付ける
  */
 .card {
   --ema-roof: 44px;
@@ -14,27 +18,78 @@
   width: var(--ema-card-width);
   max-width: 100%;
   margin: 0 auto;
-  padding: calc(var(--ema-roof) + 0.5rem) 1.25rem 0.85rem;
   filter: drop-shadow(0 1px 1px rgba(42, 38, 34, 0.08)) drop-shadow(0 6px 10px rgba(42, 38, 34, 0.06));
+  perspective: 1200px;
   transition: transform 0.25s ease;
 }
 
-.card::before,
-.card::after {
+/*
+ * 表裏を重ね、高さは見えている面に合わせる
+ * 大きい方の面にそろえると、OGP 画像を含む裏面に引きずられて表面の下に大きな空白ができるため、
+ * 見えていない面は absolute にしてレイアウトから外す（裏返した瞬間にカードの高さが切り替わる）
+ */
+.inner {
+  position: relative;
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.45, 0.05, 0.25, 1);
+}
+
+.flipped .inner {
+  transform: rotateY(180deg);
+}
+
+.face {
+  position: relative;
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--ema-roof) + 0.5rem) 1.25rem 0.85rem;
+  backface-visibility: hidden;
+}
+
+.back {
+  transform: rotateY(180deg);
+}
+
+.flippable:not(.flipped) .back,
+.flipped .front {
+  position: absolute;
+  inset: 0 0 auto;
+}
+
+.face::before,
+.face::after {
   content: "";
   position: absolute;
   clip-path: var(--ema-shape);
 }
 
-.card::before {
+.face::before {
   inset: 0;
   background: var(--ema-border-color);
   transition: background-color 0.25s ease;
 }
 
-.card::after {
+.face::after {
   inset: var(--ema-border-width);
   background: var(--ema-face);
+}
+
+/* 面の全体を覆う裏返しボタン（カードの形に合わせて押下範囲を切り抜く） */
+.flipButton {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  clip-path: var(--ema-shape);
+}
+
+/* clip-path でアウトラインが切れるため、フォーカスはカードの枠線色で示す */
+.flipButton:focus-visible {
+  outline: none;
 }
 
 /* 紐を通す穴 */
@@ -70,6 +125,7 @@
   overflow-wrap: anywhere;
 }
 
+/* 面の高さに余りがある場合も、作者と日時は面の下端にそろえる */
 .meta {
   position: relative;
   z-index: 1;
@@ -78,6 +134,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 0.25rem 0.75rem;
+  margin-top: auto;
   padding-top: 0.6rem;
   border-top: 1px solid var(--color-line);
 }
@@ -95,6 +152,52 @@
   color: var(--color-ink-light);
 }
 
+/* 表面の右下に、裏にベストバイが書かれていることを示す */
+.flipHint {
+  position: relative;
+  z-index: 1;
+  align-self: flex-end;
+  margin: -0.4rem 0 0.6rem;
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  color: var(--color-gold);
+}
+
+/* 裏面 */
+.bestBuyHeading {
+  position: relative;
+  z-index: 1;
+  margin: 0.35rem 0 0.5rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.2em;
+  color: var(--color-gold);
+}
+
+.bestBuyDescription {
+  position: relative;
+  z-index: 1;
+  padding: 0 0.15rem 0.85rem;
+  font-size: 0.95rem;
+  line-height: 1.8;
+  letter-spacing: 0.04em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.bestBuyLink {
+  padding-bottom: 1rem;
+}
+
+/* 裏返せる絵馬 */
+.flippable:hover {
+  transform: translateY(-3px);
+}
+
+.flippable:hover .face::before,
+.face:has(> .flipButton:focus-visible)::before {
+  background: var(--color-gold);
+}
+
 /* 自分の絵馬 */
 .mine {
   --ema-border-color: var(--color-accent);
@@ -102,21 +205,21 @@
   --ema-face: linear-gradient(var(--color-accent-tint), var(--color-surface) 6rem);
 }
 
-.mine:hover {
-  transform: translateY(-3px);
-}
-
-.mine:hover::before,
-.mine:has(:focus-visible)::before {
+.mine.flippable:hover .face::before,
+.mine .face:has(:focus-visible)::before {
   background: var(--color-accent-dark);
 }
 
+/*
+ * 裏返しの回転（.inner）は、表裏が切り替わったことを伝える要の演出のため、動きを減らす設定でも止めない
+ * Windows の「アニメーション効果」をオフにしていると reduce になり、即座に切り替わって裏返った感じが出ないため
+ */
 @media (prefers-reduced-motion: reduce) {
   .card {
     transition: none;
   }
 
-  .mine:hover {
+  .flippable:hover {
     transform: none;
   }
 }

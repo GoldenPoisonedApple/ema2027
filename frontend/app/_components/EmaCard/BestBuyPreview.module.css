@@ -1,0 +1,98 @@
+/*
+ * 絵馬の裏面に収める OGP カード
+ * 絵馬は横幅が狭いため、LinkPreview と異なり常に画像を上に置く
+ * 裏返しボタンより上に重ね、クリックをリンクとして扱う
+ */
+.card,
+.fallback {
+  position: relative;
+  z-index: 3;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: inherit;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  transition: border-color 0.2s ease;
+}
+
+.card:hover {
+  border-color: var(--color-gold);
+}
+
+.image {
+  width: 100%;
+  aspect-ratio: 1.91 / 1;
+  object-fit: cover;
+  background: var(--color-bg);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  padding: 0.6rem 0.75rem;
+}
+
+.siteName {
+  font-size: 0.66rem;
+  letter-spacing: 0.05em;
+  opacity: 0.7;
+}
+
+.title {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.description {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 0.68rem;
+  line-height: 1.6;
+  opacity: 0.75;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.fallback {
+  display: inline-block;
+  font-size: 0.8rem;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  overflow-wrap: anywhere;
+}
+
+.skeleton {
+  position: relative;
+  z-index: 1;
+  height: 9rem;
+  background: var(--color-bg);
+  border: 1px solid var(--color-line);
+  animation: preview-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes preview-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+
+  .skeleton {
+    animation: none;
+  }
+}

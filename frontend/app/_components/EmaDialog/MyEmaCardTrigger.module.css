@@ -1,15 +1,32 @@
 /* カードの形（--ema-shape）に合わせて押下範囲を切り抜く */
+/* 現在はバッジとして描画し、裏返しボタン（z-index: 2）より上に重ねる */
 .trigger {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
+  position: relative;
+  z-index: 3;
+  align-self: flex-start;
+  padding: 0.1rem 0;
+  font-size: 0.68rem;
+  letter-spacing: 0.15em;
+  color: var(--color-accent);
   background: transparent;
   border: none;
+  border-bottom: 1px dashed currentColor;
   cursor: pointer;
-  clip-path: var(--ema-shape, none);
+  transition: color 0.2s ease;
+}
+
+.trigger:hover {
+  color: var(--color-accent-dark);
 }
 
 /* clip-path でアウトラインが切れるため、フォーカスはカードの枠線色で示す */
 .trigger:focus-visible {
-  outline: none;
+  outline: 2px solid var(--color-accent-light);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trigger {
+    transition: none;
+  }
 }
