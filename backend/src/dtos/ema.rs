@@ -48,10 +48,10 @@ pub struct CreateEmaRequest {
     /// 絵馬の内容。最大100文字
     #[schema(max_length = 100)]
     pub content: String,
-    /// ベストバイのURL
+    /// ベストバイのURL 最大2048文字
     #[schema(max_length = 2048)]
     pub bestbuy_url: String,
-    /// ベストバイの説明
+    /// ベストバイの説明 最大140文字
     #[schema(max_length = 140)]
     pub bestbuy_description: String,
 }

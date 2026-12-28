@@ -518,12 +518,12 @@
         "properties": {
           "bestbuy_description": {
             "type": "string",
-            "description": "ベストバイの説明",
+            "description": "ベストバイの説明 最大140文字",
             "maxLength": 140
           },
           "bestbuy_url": {
             "type": "string",
-            "description": "ベストバイのURL",
+            "description": "ベストバイのURL 最大2048文字",
             "maxLength": 2048
           },
           "content": {
