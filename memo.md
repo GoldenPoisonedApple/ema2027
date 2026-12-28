@@ -3,6 +3,29 @@
 
 自動リリース Webhookで受け取る方法があるらしい
 
+本当はこうしたい
+CREATE TABLE users (
+    id BIGINT PRIMARY KEY
+);
+
+CREATE TABLE kakizome_posts (
+    user_id BIGINT PRIMARY KEY
+        REFERENCES users(id) ON DELETE CASCADE,
+    image_url TEXT NOT NULL,
+    comment TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE best_buy_posts (
+    user_id BIGINT PRIMARY KEY
+        REFERENCES users(id) ON DELETE CASCADE,
+    product_name TEXT NOT NULL,
+    product_url TEXT,
+    comment TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+
 
 # 初期化
 ```bash

@@ -1,4 +1,4 @@
-use crate::entities::ema::{Ema, EmaContent, EmaUserName};
+use crate::entities::ema::{Ema, EmaBestBuyDescription, EmaBestBuyUrl, EmaContent, EmaUserName};
 use crate::error::AppError;
 use crate::repositories::ema::EmaRepositoryTrait;
 use moka::future::Cache;
@@ -56,11 +56,15 @@ impl<R: EmaRepositoryTrait> EmaService<R> {
 
     /// 絵馬を作成・更新する
     /// 文字数制限などのビジネスルールがあればここで検証する
+    /// しょうがない
+    #[allow(clippy::too_many_arguments)]
     pub async fn upsert(
         &self,
         user_id: Uuid,
         user_name: String,
         content: String,
+        bestbuy_url: String,
+        bestbuy_description: String,
         ip_address: Option<IpNetwork>,
         user_agent: Option<String>,
         accept_language: Option<String>,
@@ -76,6 +80,8 @@ impl<R: EmaRepositoryTrait> EmaService<R> {
                 user_id,
                 user_name: EmaUserName::try_new(user_name)?,
                 content: EmaContent::try_new(content)?,
+                bestbuy_url: EmaBestBuyUrl::try_new(bestbuy_url)?,
+                bestbuy_description: EmaBestBuyDescription::try_new(bestbuy_description)?,
                 ip_address,
                 user_agent,
                 accept_language,

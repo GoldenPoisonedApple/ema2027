@@ -51,6 +51,11 @@ frontshell:
 backshell:
 	docker compose $(COMPOSE_DEV) exec backend /bin/bash
 
+# DBコンテナに入る
+.PHONY: dbshell
+dbshell:
+	docker compose $(COMPOSE_DEV) exec db /bin/bash
+
 # ------------------------------
 # OpenAPI
 # ------------------------------

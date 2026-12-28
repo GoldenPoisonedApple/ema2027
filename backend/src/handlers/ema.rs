@@ -3,7 +3,7 @@ use sqlx::types::ipnetwork::IpNetwork;
 use std::sync::Arc;
 
 use crate::{
-    entities::ema::{CreateEmaRequest, EmaResponse},
+    dtos::ema::{CreateEmaRequest, EmaResponse},
     entities::error::ErrorResponse,
     error::AppError,
     handlers::extractors::{AcceptLanguage, AuthUser, ClientIp, UserAgent},
@@ -78,6 +78,8 @@ pub async fn upsert<R: EmaRepositoryTrait>(
             auth_user.id,
             payload.user_name,
             payload.content,
+            payload.bestbuy_url,
+            payload.bestbuy_description,
             ip_network,
             user_agent,
             accept_language,

@@ -86,7 +86,7 @@ export interface components {
     schemas: {
         /** @description フロントから受け取る絵馬作成・更新用のリクエストボディ */
         CreateEmaRequest: {
-            /** @description 絵馬の内容。最大50文字 */
+            /** @description 絵馬の内容。最大100文字 */
             content: string;
             /** @description 表示名。最大20文字 */
             user_name: string;

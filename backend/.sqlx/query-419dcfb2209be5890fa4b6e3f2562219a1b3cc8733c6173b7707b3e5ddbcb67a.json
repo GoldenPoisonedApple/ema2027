@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            INSERT INTO ema (user_id, user_name, content, ip_address, user_agent, accept_language, updated_at)\n            VALUES ($1, $2, $3, $4, $5, $6, NOW())\n            ON CONFLICT (user_id)\n            DO UPDATE SET\t-- 重複時は内容を上書き\n                    user_name = EXCLUDED.user_name,\n                    content = EXCLUDED.content,\n                    ip_address = EXCLUDED.ip_address,\n                    user_agent = EXCLUDED.user_agent,\n                    accept_language = EXCLUDED.accept_language,\n                    updated_at = NOW()\n            RETURNING user_id, user_name, content, ip_address, user_agent, accept_language, created_at, updated_at\n            ",
+  "query": "\n            INSERT INTO ema (user_id, user_name, content, bestbuy_url, bestbuy_description, ip_address, user_agent, accept_language, updated_at)\n            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW())\n            ON CONFLICT (user_id)\n            DO UPDATE SET\t-- 重複時は内容を上書き\n                    user_name = EXCLUDED.user_name,\n                    content = EXCLUDED.content,\n                    bestbuy_url = EXCLUDED.bestbuy_url,\n                    bestbuy_description = EXCLUDED.bestbuy_description,\n                    ip_address = EXCLUDED.ip_address,\n                    user_agent = EXCLUDED.user_agent,\n                    accept_language = EXCLUDED.accept_language,\n                    updated_at = NOW()\n            RETURNING user_id, user_name, content, bestbuy_url, bestbuy_description, ip_address, user_agent, accept_language, created_at, updated_at\n            ",
   "describe": {
     "columns": [
       {
@@ -38,6 +38,28 @@
       },
       {
         "ordinal": 3,
+        "name": "bestbuy_url",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ema",
+            "name": "bestbuy_url"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "bestbuy_description",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ema",
+            "name": "bestbuy_description"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
         "name": "ip_address",
         "type_info": "Inet",
         "origin": {
@@ -48,7 +70,7 @@
         }
       },
       {
-        "ordinal": 4,
+        "ordinal": 6,
         "name": "user_agent",
         "type_info": "Text",
         "origin": {
@@ -59,7 +81,7 @@
         }
       },
       {
-        "ordinal": 5,
+        "ordinal": 7,
         "name": "accept_language",
         "type_info": "Varchar",
         "origin": {
@@ -70,7 +92,7 @@
         }
       },
       {
-        "ordinal": 6,
+        "ordinal": 8,
         "name": "created_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -81,7 +103,7 @@
         }
       },
       {
-        "ordinal": 7,
+        "ordinal": 9,
         "name": "updated_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -97,12 +119,16 @@
         "Uuid",
         "Text",
         "Text",
+        "Text",
+        "Text",
         "Inet",
         "Text",
         "Varchar"
       ]
     },
     "nullable": [
+      false,
+      false,
       false,
       false,
       false,
@@ -113,5 +139,5 @@
       false
     ]
   },
-  "hash": "16664c79ef9f94efb68c1f2389c0e4ba37f746c51f18dd4d3e77705d3ebb6156"
+  "hash": "419dcfb2209be5890fa4b6e3f2562219a1b3cc8733c6173b7707b3e5ddbcb67a"
 }

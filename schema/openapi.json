@@ -516,8 +516,8 @@
         "properties": {
           "content": {
             "type": "string",
-            "description": "絵馬の内容。最大50文字",
-            "maxLength": 50
+            "description": "絵馬の内容。最大100文字",
+            "maxLength": 100
           },
           "user_name": {
             "type": "string",

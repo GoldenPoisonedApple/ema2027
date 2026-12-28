@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            SELECT user_id, user_name, content, NULL::inet AS ip_address, NULL::text AS user_agent, NULL::varchar AS accept_language, created_at, updated_at\n            FROM ema\n            WHERE user_id = $1\n            ",
+  "query": "\n            SELECT user_id, user_name, content, bestbuy_url, bestbuy_description, NULL::inet AS ip_address, NULL::text AS user_agent, NULL::varchar AS accept_language, created_at, updated_at\n            FROM ema\n            ORDER BY created_at DESC\n            LIMIT 100 -- 安全のため上限を設定（必要に応じてページネーションに変更）\n            ",
   "describe": {
     "columns": [
       {
@@ -38,24 +38,46 @@
       },
       {
         "ordinal": 3,
+        "name": "bestbuy_url",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ema",
+            "name": "bestbuy_url"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "bestbuy_description",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ema",
+            "name": "bestbuy_description"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
         "name": "ip_address",
         "type_info": "Inet",
         "origin": "Expression"
       },
       {
-        "ordinal": 4,
+        "ordinal": 6,
         "name": "user_agent",
         "type_info": "Text",
         "origin": "Expression"
       },
       {
-        "ordinal": 5,
+        "ordinal": 7,
         "name": "accept_language",
         "type_info": "Varchar",
         "origin": "Expression"
       },
       {
-        "ordinal": 6,
+        "ordinal": 8,
         "name": "created_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -66,7 +88,7 @@
         }
       },
       {
-        "ordinal": 7,
+        "ordinal": 9,
         "name": "updated_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -78,11 +100,11 @@
       }
     ],
     "parameters": {
-      "Left": [
-        "Uuid"
-      ]
+      "Left": []
     },
     "nullable": [
+      false,
+      false,
       false,
       false,
       false,
@@ -93,5 +115,5 @@
       false
     ]
   },
-  "hash": "2decae7f92dd58e0df6cd9fe310ef8ff002b1c10da5019de24da44b8d4e632aa"
+  "hash": "7930eebd447a757242fa842a9cf9afcc555f9449d037d628d9a344ba797a1be0"
 }

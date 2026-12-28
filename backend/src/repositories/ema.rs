@@ -2,7 +2,8 @@ use async_trait::async_trait;
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use crate::entities::ema::{Ema, EmaRow};
+use crate::dtos::ema::EmaRow;
+use crate::entities::ema::Ema;
 use crate::error::AppError;
 
 #[async_trait] // 非同期関数を含むトレイト用のマクロ
@@ -48,21 +49,25 @@ impl EmaRepositoryTrait for EmaRepository {
         sqlx::query_as!(
         EmaRow,
         r#"
-            INSERT INTO ema (user_id, user_name, content, ip_address, user_agent, accept_language, updated_at)
-            VALUES ($1, $2, $3, $4, $5, $6, NOW())
+            INSERT INTO ema (user_id, user_name, content, bestbuy_url, bestbuy_description, ip_address, user_agent, accept_language, updated_at)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW())
             ON CONFLICT (user_id)
             DO UPDATE SET	-- 重複時は内容を上書き
                     user_name = EXCLUDED.user_name,
                     content = EXCLUDED.content,
+                    bestbuy_url = EXCLUDED.bestbuy_url,
+                    bestbuy_description = EXCLUDED.bestbuy_description,
                     ip_address = EXCLUDED.ip_address,
                     user_agent = EXCLUDED.user_agent,
                     accept_language = EXCLUDED.accept_language,
                     updated_at = NOW()
-            RETURNING user_id, user_name, content, ip_address, user_agent, accept_language, created_at, updated_at
+            RETURNING user_id, user_name, content, bestbuy_url, bestbuy_description, ip_address, user_agent, accept_language, created_at, updated_at
             "#,
         ema.user_id,
         ema.user_name.to_string(),
         ema.content.to_string(),
+        ema.bestbuy_url.to_string(),
+        ema.bestbuy_description.to_string(),
         ema.ip_address,
         ema.user_agent,
         ema.accept_language
@@ -79,7 +84,7 @@ impl EmaRepositoryTrait for EmaRepository {
         sqlx::query_as!(
         EmaRow,
         r#"
-            SELECT user_id, user_name, content, NULL::inet AS ip_address, NULL::text AS user_agent, NULL::varchar AS accept_language, created_at, updated_at
+            SELECT user_id, user_name, content, bestbuy_url, bestbuy_description, NULL::inet AS ip_address, NULL::text AS user_agent, NULL::varchar AS accept_language, created_at, updated_at
             FROM ema
             WHERE user_id = $1
             "#,
@@ -99,7 +104,7 @@ impl EmaRepositoryTrait for EmaRepository {
         sqlx::query_as!(
         EmaRow,
         r#"
-            SELECT user_id, user_name, content, NULL::inet AS ip_address, NULL::text AS user_agent, NULL::varchar AS accept_language, created_at, updated_at
+            SELECT user_id, user_name, content, bestbuy_url, bestbuy_description, NULL::inet AS ip_address, NULL::text AS user_agent, NULL::varchar AS accept_language, created_at, updated_at
             FROM ema
             ORDER BY created_at DESC
             LIMIT 100 -- 安全のため上限を設定（必要に応じてページネーションに変更）
@@ -132,23 +137,31 @@ impl EmaRepositoryTrait for EmaRepository {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::entities::ema::{Ema, EmaContent, EmaUserName};
+    use crate::entities::ema::{
+        Ema, EmaBestBuyDescription, EmaBestBuyUrl, EmaContent, EmaUserName,
+    };
     use time::OffsetDateTime;
 
-    #[sqlx::test]
-    async fn test_upsert_success_create_new_ema(pool: PgPool) {
-        // Arrange
-        let repository = EmaRepository::new(pool);
-        let ema = Ema {
+    fn create_ema() -> Ema {
+        Ema {
             user_id: Uuid::now_v7(),
             user_name: EmaUserName::try_new("test".to_string()).unwrap(),
             content: EmaContent::try_new("test".to_string()).unwrap(),
+            bestbuy_url: EmaBestBuyUrl::try_new("test".to_string()).unwrap(),
+            bestbuy_description: EmaBestBuyDescription::try_new("test".to_string()).unwrap(),
             ip_address: None,
             user_agent: None,
             accept_language: None,
             created_at: OffsetDateTime::now_utc(),
             updated_at: OffsetDateTime::now_utc(),
-        };
+        }
+    }
+
+    #[sqlx::test]
+    async fn test_upsert_success_create_new_ema(pool: PgPool) {
+        // Arrange
+        let repository = EmaRepository::new(pool);
+        let ema = create_ema();
         // Act
         let result = repository.upsert(ema.clone()).await;
         // Assert
@@ -162,16 +175,7 @@ mod tests {
     async fn test_upsert_success_update_ema(pool: PgPool) {
         // Arrange
         let repository = EmaRepository::new(pool);
-        let mut ema = Ema {
-            user_id: Uuid::now_v7(),
-            user_name: EmaUserName::try_new("test".to_string()).unwrap(),
-            content: EmaContent::try_new("test".to_string()).unwrap(),
-            ip_address: None,
-            user_agent: None,
-            accept_language: None,
-            created_at: OffsetDateTime::now_utc(),
-            updated_at: OffsetDateTime::now_utc(),
-        };
+        let mut ema = create_ema();
         let _ = repository.upsert(ema.clone()).await;
         // Act
         ema.user_name = EmaUserName::try_new("update".to_string()).unwrap();
@@ -191,16 +195,7 @@ mod tests {
     async fn test_find_by_id_success(pool: PgPool) {
         // Arrange
         let repository = EmaRepository::new(pool);
-        let ema = Ema {
-            user_id: Uuid::now_v7(),
-            user_name: EmaUserName::try_new("test".to_string()).unwrap(),
-            content: EmaContent::try_new("test".to_string()).unwrap(),
-            ip_address: None,
-            user_agent: None,
-            accept_language: None,
-            created_at: OffsetDateTime::now_utc(),
-            updated_at: OffsetDateTime::now_utc(),
-        };
+        let ema = create_ema();
         let _ = repository.upsert(ema.clone()).await;
         // Act
         let result = repository.find_by_id(ema.user_id).await;
@@ -215,16 +210,7 @@ mod tests {
     async fn test_find_all_success(pool: PgPool) {
         // Arrange
         let repository = EmaRepository::new(pool);
-        let mut ema = Ema {
-            user_id: Uuid::now_v7(),
-            user_name: EmaUserName::try_new("test".to_string()).unwrap(),
-            content: EmaContent::try_new("test".to_string()).unwrap(),
-            ip_address: None,
-            user_agent: None,
-            accept_language: None,
-            created_at: OffsetDateTime::now_utc(),
-            updated_at: OffsetDateTime::now_utc(),
-        };
+        let mut ema = create_ema();
         let _ = repository.upsert(ema.clone()).await;
         ema.user_id = Uuid::now_v7();
         let _ = repository.upsert(ema.clone()).await;
@@ -239,16 +225,7 @@ mod tests {
     async fn test_delete_success(pool: PgPool) {
         // Arrange
         let repository = EmaRepository::new(pool);
-        let mut ema = Ema {
-            user_id: Uuid::now_v7(),
-            user_name: EmaUserName::try_new("test".to_string()).unwrap(),
-            content: EmaContent::try_new("test".to_string()).unwrap(),
-            ip_address: None,
-            user_agent: None,
-            accept_language: None,
-            created_at: OffsetDateTime::now_utc(),
-            updated_at: OffsetDateTime::now_utc(),
-        };
+        let mut ema = create_ema();
         let _ = repository.upsert(ema.clone()).await;
         ema.user_id = Uuid::now_v7();
         let _ = repository.upsert(ema.clone()).await;
@@ -266,16 +243,8 @@ mod tests {
     async fn test_delete_success_not_found(pool: PgPool) {
         // Arrange
         let repository = EmaRepository::new(pool);
-        let mut ema = Ema {
-            user_id: Uuid::now_v7(),
-            user_name: EmaUserName::try_new("test".to_string()).unwrap(),
-            content: EmaContent::try_new("test".to_string()).unwrap(),
-            ip_address: None,
-            user_agent: None,
-            accept_language: None,
-            created_at: OffsetDateTime::now_utc(),
-            updated_at: OffsetDateTime::now_utc(),
-        };
+        let mut ema = create_ema();
+        ema.user_id = Uuid::now_v7();
         let _ = repository.upsert(ema.clone()).await;
         ema.user_id = Uuid::now_v7();
         // Act
