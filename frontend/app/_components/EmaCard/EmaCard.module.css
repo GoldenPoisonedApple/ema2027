@@ -106,9 +106,11 @@
 }
 
 /* 穴の下の上段（自分の絵馬バッジ・裏にベストバイあり） */
+/* バッジを裏返しボタン（z-index: 2）より上に出す。行全体はクリックを透過し、バッジだけが押せるようにする */
 .topRow {
   position: relative;
-  z-index: 1;
+  z-index: 3;
+  pointer-events: none;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

@@ -10,6 +10,12 @@ COMPOSE_PROD := -f compose.base.yaml -f compose.prod.yaml
 chown:
 	sudo chown -R $(shell whoami):$(shell whoami) .
 
+# chrck
+.PHONY: check
+check:
+	docker compose $(COMPOSE_DEV) exec frontend make check
+	docker compose $(COMPOSE_DEV) exec backend make check
+
 # ------------------------------
 # コンテナ管理
 # ------------------------------

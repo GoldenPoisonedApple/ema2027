@@ -1,9 +1,11 @@
 /* カードの形（--ema-shape）に合わせて押下範囲を切り抜く */
 /* 現在はバッジとして描画し、裏返しボタン（z-index: 2）より上に重ねる */
 /* テキストリンク風では押せることが伝わりにくいため、小さなボタンとして見せる */
+/* 表面では親の上段が pointer-events: none のため、ボタン自身でクリックを受け取る */
 .trigger {
   position: relative;
   z-index: 3;
+  pointer-events: auto;
   display: inline-flex;
   align-items: center;
   gap: 0.3em;
