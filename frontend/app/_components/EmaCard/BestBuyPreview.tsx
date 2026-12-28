@@ -77,6 +77,7 @@ function OgpImage({ src }: { readonly src: string }) {
  * 一覧の全件で取得すると重いため、絵馬を初めて裏返したときにだけ取得する
  * 取得中は枠内に Loading を表示する
  * 画像だけ遅いときは、画像の位置に Loading を出す
+ * レート制限（429）のあいだは結果を確定せず、Retry-After のあと再取得する。それまでは Loading のまま
  * 取得できない場合は URL をそのままリンクとして表示する
  * いずれのリンクも移動先の URL を確認してから開く
  */
@@ -90,13 +91,40 @@ export function BestBuyPreview({ url }: Props) {
   useEffect(() => {
     if (!hasFlipped) return;
     const controller = new AbortController();
-    fetch(`/api/ogp?url=${encodeURIComponent(url)}`, { signal: controller.signal })
-      .then((response) => (response.ok ? (response.json() as Promise<OgpPreview | null>) : null))
-      .then((ogp) => setResult({ url, ogp }))
-      .catch(() => {
-        if (!controller.signal.aborted) setResult({ url, ogp: null });
-      });
-    return () => controller.abort();
+    let retryTimer: number | undefined;
+    let cancelled = false;
+
+    const load = () => {
+      fetch(`/api/ogp?url=${encodeURIComponent(url)}`, { signal: controller.signal })
+        .then((response) => {
+          if (cancelled) return;
+          // 429 を OGP 不在として保存すると、窓が空いてもこの表示のあいだ再取得されない
+          if (response.status === 429) {
+            const header = response.headers.get("Retry-After");
+            const seconds = header === null ? Number.NaN : Number(header);
+            const waitSeconds = Number.isFinite(seconds) && seconds >= 1 ? Math.min(seconds, 60) : 1;
+            retryTimer = window.setTimeout(load, waitSeconds * 1000);
+            return;
+          }
+          if (!response.ok) {
+            setResult({ url, ogp: null });
+            return;
+          }
+          return (response.json() as Promise<OgpPreview | null>).then((ogp) => {
+            if (!cancelled) setResult({ url, ogp });
+          });
+        })
+        .catch(() => {
+          if (!cancelled && !controller.signal.aborted) setResult({ url, ogp: null });
+        });
+    };
+
+    load();
+    return () => {
+      cancelled = true;
+      controller.abort();
+      window.clearTimeout(retryTimer);
+    };
   }, [hasFlipped, url]);
 
   if (result === null || result.url !== url) {
