@@ -1,3 +1,4 @@
+import type { BestBuy } from "./BestBuy";
 import type { Ema } from "./Ema";
 import type { EmaCollection } from "./EmaCollection";
 import type { EmaContent } from "./EmaContent";
@@ -17,7 +18,7 @@ export interface EmaRepository {
   list(): Promise<EmaCollection>;
 
   /** 自分の絵馬を奉納する（既にあれば書き直す） */
-  save(content: EmaContent, author: UserName): Promise<Ema>;
+  save(content: EmaContent, author: UserName, bestBuy: BestBuy): Promise<Ema>;
 
   deleteMine(): Promise<void>;
 }

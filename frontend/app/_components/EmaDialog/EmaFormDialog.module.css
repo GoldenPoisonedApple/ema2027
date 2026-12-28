@@ -29,6 +29,13 @@
   letter-spacing: 0.15em;
 }
 
+.optional {
+  margin-left: 0.5em;
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  color: var(--color-ink-light);
+}
+
 .counter {
   font-size: 0.75rem;
   color: var(--color-ink-light);
@@ -62,6 +69,10 @@
   min-height: 7.5rem;
   line-height: 1.8;
   resize: vertical;
+}
+
+.textareaShort {
+  min-height: 4.5rem;
 }
 
 .fieldError {

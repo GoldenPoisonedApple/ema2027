@@ -3,6 +3,8 @@
 import { type Ref, useActionState, useEffect, useId, useState, useTransition } from "react";
 import { deleteEmaAction, saveEmaAction } from "@/app/_actions/ema";
 import { INITIAL_SAVE_EMA_FORM_STATE } from "@/app/_actions/emaActionState";
+import { BestBuyDescription } from "@/src/domain/ema/BestBuyDescription";
+import { BestBuyUrl } from "@/src/domain/ema/BestBuyUrl";
 import type { EmaDraft } from "@/src/domain/ema/Ema";
 import { EmaContent } from "@/src/domain/ema/EmaContent";
 import { UserName } from "@/src/domain/ema/UserName";
@@ -35,12 +37,16 @@ function EmaForm({ myDraft, onClose }: EmaFormProps) {
   const [state, formAction, isSaving] = useActionState(saveEmaAction, INITIAL_SAVE_EMA_FORM_STATE);
   const [userName, setUserName] = useState(myDraft?.userName ?? "名無し");
   const [content, setContent] = useState(myDraft?.content ?? "");
+  const [bestBuyDescription, setBestBuyDescription] = useState(myDraft?.bestBuyDescription ?? "");
+  const [bestBuyUrl, setBestBuyUrl] = useState(myDraft?.bestBuyUrl ?? "");
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [isDeleting, startDeleting] = useTransition();
 
   const userNameId = useId();
   const contentId = useId();
+  const bestBuyDescriptionId = useId();
+  const bestBuyUrlId = useId();
 
   useEffect(() => {
     if (state.status === "success") {
@@ -53,7 +59,17 @@ function EmaForm({ myDraft, onClose }: EmaFormProps) {
   const contentLength = EmaContent.countLength(content);
   const isUserNameOver = userNameLength > UserName.MAX_LENGTH;
   const isContentOver = contentLength > EmaContent.MAX_LENGTH;
-  const canSubmit = !isBusy && userNameLength > 0 && contentLength > 0 && !isUserNameOver && !isContentOver;
+  const bestBuyDescriptionLength = BestBuyDescription.countLength(bestBuyDescription);
+  const isBestBuyDescriptionOver = bestBuyDescriptionLength > BestBuyDescription.MAX_LENGTH;
+  const isBestBuyUrlOver = bestBuyUrl.trim().length > BestBuyUrl.MAX_LENGTH;
+  const canSubmit =
+    !isBusy &&
+    userNameLength > 0 &&
+    contentLength > 0 &&
+    !isUserNameOver &&
+    !isContentOver &&
+    !isBestBuyDescriptionOver &&
+    !isBestBuyUrlOver;
 
   const fieldErrors = state.status === "error" ? state.fieldErrors : {};
   const message = deleteError ?? (state.status === "error" ? state.message : null);
@@ -132,6 +148,64 @@ function EmaForm({ myDraft, onClose }: EmaFormProps) {
         {fieldErrors.content !== undefined && (
           <p id={`${contentId}-error`} className={styles.fieldError}>
             {fieldErrors.content}
+          </p>
+        )}
+      </div>
+
+      <div className={styles.field}>
+        <div className={styles.labelRow}>
+          <label htmlFor={bestBuyDescriptionId} className={styles.label}>
+            今年のベストバイ
+            <span className={styles.optional}>任意</span>
+          </label>
+          <span className={classNames(styles.counter, isBestBuyDescriptionOver && styles.counterOver)}>
+            {bestBuyDescriptionLength} / {BestBuyDescription.MAX_LENGTH}
+          </span>
+        </div>
+        <textarea
+          id={bestBuyDescriptionId}
+          name="bestbuy_description"
+          className={classNames(styles.input, styles.textarea, styles.textareaShort)}
+          value={bestBuyDescription}
+          onChange={(event) => setBestBuyDescription(event.target.value)}
+          rows={2}
+          disabled={isBusy}
+          aria-invalid={isBestBuyDescriptionOver || fieldErrors.bestBuyDescription !== undefined}
+          aria-describedby={
+            fieldErrors.bestBuyDescription !== undefined ? `${bestBuyDescriptionId}-error` : undefined
+          }
+        />
+        {fieldErrors.bestBuyDescription !== undefined && (
+          <p id={`${bestBuyDescriptionId}-error`} className={styles.fieldError}>
+            {fieldErrors.bestBuyDescription}
+          </p>
+        )}
+      </div>
+
+      <div className={styles.field}>
+        <div className={styles.labelRow}>
+          <label htmlFor={bestBuyUrlId} className={styles.label}>
+            URL
+            <span className={styles.optional}>任意</span>
+          </label>
+        </div>
+        <input
+          id={bestBuyUrlId}
+          name="bestbuy_url"
+          type="url"
+          inputMode="url"
+          className={styles.input}
+          value={bestBuyUrl}
+          onChange={(event) => setBestBuyUrl(event.target.value)}
+          placeholder="https://"
+          autoComplete="url"
+          disabled={isBusy}
+          aria-invalid={isBestBuyUrlOver || fieldErrors.bestBuyUrl !== undefined}
+          aria-describedby={fieldErrors.bestBuyUrl !== undefined ? `${bestBuyUrlId}-error` : undefined}
+        />
+        {fieldErrors.bestBuyUrl !== undefined && (
+          <p id={`${bestBuyUrlId}-error`} className={styles.fieldError}>
+            {fieldErrors.bestBuyUrl}
           </p>
         )}
       </div>

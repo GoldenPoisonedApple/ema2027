@@ -1,6 +1,9 @@
 import "server-only";
 
 import type { components } from "@/src/api/schema";
+import { BestBuy } from "@/src/domain/ema/BestBuy";
+import { BestBuyDescription } from "@/src/domain/ema/BestBuyDescription";
+import { BestBuyUrl } from "@/src/domain/ema/BestBuyUrl";
 import { Ema } from "@/src/domain/ema/Ema";
 import { EmaCollection } from "@/src/domain/ema/EmaCollection";
 import { EmaContent } from "@/src/domain/ema/EmaContent";
@@ -41,11 +44,16 @@ export class ApiEmaRepository implements EmaRepository {
     return EmaCollection.of(data.map(toEma));
   }
 
-  async save(content: EmaContent, author: UserName): Promise<Ema> {
+  async save(content: EmaContent, author: UserName, bestBuy: BestBuy): Promise<Ema> {
     const { data, error, response } = await this.call(() =>
       this.client.POST("/api/ema", {
         headers: this.headers(),
-        body: { content: content.value, user_name: author.value },
+        body: {
+          content: content.value,
+          user_name: author.value,
+          bestbuy_description: bestBuy.description.value,
+          bestbuy_url: bestBuy.url.value,
+        },
       }),
     );
     if (data === undefined) {
@@ -89,6 +97,10 @@ const toEma = (dto: EmaResponse): Ema =>
   Ema.restore({
     content: EmaContent.restore(dto.content),
     author: UserName.restore(dto.user_name),
+    bestBuy: new BestBuy(
+      BestBuyDescription.restore(dto.bestbuy_description),
+      BestBuyUrl.restore(dto.bestbuy_url),
+    ),
     createdAt: new Date(dto.created_at),
     updatedAt: new Date(dto.updated_at),
     isMine: dto.is_mine,

@@ -1,15 +1,49 @@
 /* カードの形（--ema-shape）に合わせて押下範囲を切り抜く */
+/* 現在はバッジとして描画し、裏返しボタン（z-index: 2）より上に重ねる */
+/* テキストリンク風では押せることが伝わりにくいため、小さなボタンとして見せる */
 .trigger {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  background: transparent;
-  border: none;
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  align-self: flex-start;
+  padding: 0.35rem 0.6rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  color: var(--color-accent);
+  background: var(--color-surface);
+  border: 1px solid var(--color-accent-light);
+  border-radius: 2px;
+  box-shadow: 0 1px 0 rgba(42, 38, 34, 0.06);
   cursor: pointer;
-  clip-path: var(--ema-shape, none);
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.trigger:hover {
+  color: var(--color-accent-dark);
+  background: var(--color-accent-tint);
+  border-color: var(--color-accent);
+}
+
+/* 押すと書き直せることを示すペン */
+.icon {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
 }
 
 /* clip-path でアウトラインが切れるため、フォーカスはカードの枠線色で示す */
 .trigger:focus-visible {
-  outline: none;
+  outline: 2px solid var(--color-accent-light);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trigger {
+    transition: none;
+  }
 }

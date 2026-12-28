@@ -1,5 +1,5 @@
 /** 入力値の検証に失敗した項目 null はバックエンドが項目を特定せずに拒否した場合 */
-export type EmaField = "content" | "userName";
+export type EmaField = "content" | "userName" | "bestBuyDescription" | "bestBuyUrl";
 
 /** 絵馬の内容・表示名が規則を満たさない */
 export class EmaValidationError extends Error {

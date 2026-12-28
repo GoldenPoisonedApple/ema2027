@@ -1,6 +1,7 @@
 import "server-only";
 
 import { cacheLife } from "next/cache";
+import { isPublicHost } from "./isPublicHost";
 
 /** リンク先ページの OGP 情報 */
 export type Ogp = {
@@ -11,7 +12,20 @@ export type Ogp = {
   readonly siteName: string | null;
 };
 
-const FETCH_TIMEOUT_MS = 5_000;
+/** 短縮 URL の多段リダイレクトやレスポンスの遅い EC サイト向け */
+const FETCH_TIMEOUT_MS = 15_000;
+/** リダイレクト先も検査するため自前で追う。短縮 URL（amzn.asia など）は連鎖が長いことがある */
+const MAX_REDIRECTS = 10;
+/** ボット扱いで HTML を返さないサイト向け（Amazon など） */
+const FETCH_HEADERS: Readonly<Record<string, string>> = {
+  Accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8",
+  "Accept-Language": "ja,en-US;q=0.9,en;q=0.8",
+  "User-Agent":
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
+};
+/** OGP は head 内にあるため、巨大なページは先頭だけ読めば足りる */
+const MAX_HTML_BYTES = 1024 * 1024;
+const ALLOWED_PROTOCOLS: ReadonlySet<string> = new Set(["http:", "https:"]);
 
 /**
  * リンク先ページの HTML から OGP 情報を取得する
@@ -31,30 +45,89 @@ export async function fetchOgp(url: string): Promise<Ogp | null> {
 
 async function fetchAndParse(url: string): Promise<Ogp | null> {
   try {
-    const response = await fetch(url, {
-      headers: { Accept: "text/html" },
-      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-    });
-    if (!response.ok) {
+    const fetched = await fetchPublic(url);
+    if (fetched === null) {
       return null;
     }
-    const meta = extractMetaTags(await response.text());
+    if (!fetched.response.ok) {
+      return null;
+    }
+    const { response, pageUrl } = fetched;
+    const html = await readTextUpTo(response, MAX_HTML_BYTES);
+    const meta = extractMetaTags(html);
 
-    const title = meta.get("og:title") ?? meta.get("twitter:title");
-    if (title === undefined) {
+    const title =
+      meta.get("og:title") ??
+      meta.get("twitter:title") ??
+      meta.get("title") ??
+      extractDocumentTitle(html);
+    if (title === undefined || title.length === 0) {
       return null;
     }
-    const image = meta.get("og:image") ?? meta.get("twitter:image");
+    const image =
+      meta.get("og:image") ??
+      meta.get("og:image:secure_url") ??
+      meta.get("og:image:url") ??
+      meta.get("twitter:image") ??
+      meta.get("twitter:image:src") ??
+      extractFallbackImage(html);
     return {
-      url,
+      url: pageUrl,
       title,
       description: meta.get("og:description") ?? meta.get("description") ?? null,
-      image: image !== undefined ? resolveUrl(image, url) : null,
+      image: image !== undefined ? resolveUrl(image, pageUrl) : null,
       siteName: meta.get("og:site_name") ?? null,
     };
   } catch {
     return null;
   }
+}
+
+/**
+ * 公開アドレスのホストだけを取得する
+ * リダイレクトは自動で追わず、移動先ごとにスキームとホストを検査し直す
+ */
+async function fetchPublic(url: string): Promise<{ readonly response: Response; readonly pageUrl: string } | null> {
+  const signal = AbortSignal.timeout(FETCH_TIMEOUT_MS);
+  let current = new URL(url);
+  for (let redirects = 0; redirects <= MAX_REDIRECTS; redirects++) {
+    if (!ALLOWED_PROTOCOLS.has(current.protocol) || !(await isPublicHost(current))) {
+      return null;
+    }
+    const response = await fetch(current, {
+      headers: FETCH_HEADERS,
+      redirect: "manual",
+      signal,
+    });
+    const location = response.headers.get("location");
+    if (response.status < 300 || response.status >= 400 || location === null) {
+      return { response, pageUrl: current.toString() };
+    }
+    await response.body?.cancel();
+    current = new URL(location, current);
+  }
+  return null;
+}
+
+/** 本文を上限バイト数まで読み、残りは捨てる */
+async function readTextUpTo(response: Response, maxBytes: number): Promise<string> {
+  if (response.body === null) {
+    return "";
+  }
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let text = "";
+  let bytes = 0;
+  while (bytes < maxBytes) {
+    const { done, value } = await reader.read();
+    if (done) {
+      return text + decoder.decode();
+    }
+    bytes += value.byteLength;
+    text += decoder.decode(value, { stream: true });
+  }
+  await reader.cancel();
+  return text + decoder.decode();
 }
 
 /** <meta property|name="..." content="..."> を属性の順序に依らず抽出する（最初に現れた値を採用） */
@@ -75,6 +148,42 @@ function attributeOf(tag: string, name: string): string | null {
   return match === null ? null : (match[1] ?? match[2] ?? null);
 }
 
+/**
+ * og:image が無いページ向けの代替画像
+ * 1. <link rel="image_src">（古い共有用の慣習）
+ * 2. Amazon の商品ページの主画像（og:image を出さず、<img id="landingImage"> に高解像度版を持つ）
+ */
+function extractFallbackImage(html: string): string | undefined {
+  for (const [tag] of html.matchAll(/<link\b[^>]*>/gi)) {
+    if (attributeOf(tag, "rel")?.toLowerCase() === "image_src") {
+      const href = attributeOf(tag, "href");
+      if (href !== null) return decodeEntities(href);
+    }
+  }
+
+  const landing = /<img\b[^>]*\bid\s*=\s*["']landingImage["'][^>]*>/i.exec(html)?.[0];
+  if (landing !== undefined) {
+    const hires = attributeOf(landing, "data-old-hires");
+    if (hires !== null && hires.length > 0) return decodeEntities(hires);
+    // data-a-dynamic-image は {"URL":[幅,高さ], ...} の JSON（属性内なので &quot; でエスケープされている）
+    const dynamic = attributeOf(landing, "data-a-dynamic-image");
+    const first = dynamic !== null ? /https?:\/\/[^"&]+/.exec(decodeEntities(dynamic))?.[0] : undefined;
+    if (first !== undefined) return first;
+    const src = attributeOf(landing, "src");
+    if (src !== null && !src.startsWith("data:")) return decodeEntities(src);
+  }
+  return undefined;
+}
+
+/** og:title が無いページ向けの最終手段 */
+function extractDocumentTitle(html: string): string | undefined {
+  const match = /<title\b[^>]*>([\s\S]*?)<\/title>/i.exec(html);
+  if (match === null) {
+    return undefined;
+  }
+  return decodeEntities(match[1].replace(/<[^>]+>/g, "").trim());
+}
+
 function decodeEntities(text: string): string {
   return text
     .replace(/&quot;/g, '"')
@@ -87,7 +196,12 @@ function decodeEntities(text: string): string {
 /** og:image が相対パスの場合はページ URL を基準に解決する */
 function resolveUrl(target: string, base: string): string | null {
   try {
-    return new URL(target, base).toString();
+    const resolved = new URL(target, base);
+    // 利用者が入力したページ由来の値のため、data: や javascript: などは捨てる
+    if (!ALLOWED_PROTOCOLS.has(resolved.protocol)) {
+      return null;
+    }
+    return resolved.toString();
   } catch {
     return null;
   }

@@ -5,7 +5,7 @@ import { deleteMyEma } from "@/src/application/ema/deleteMyEma";
 import { saveEma } from "@/src/application/ema/saveEma";
 import { EmaValidationError, RateLimitedError } from "@/src/domain/ema/errors";
 import { createEmaRepository } from "@/src/infrastructure/ema/createEmaRepository";
-import type { DeleteEmaResult, SaveEmaFormState } from "./emaActionState";
+import type { DeleteEmaResult, SaveEmaFieldErrors, SaveEmaFormState } from "./emaActionState";
 
 /** 絵馬を奉納する（既にあれば書き直す） */
 export async function saveEmaAction(
@@ -14,14 +14,27 @@ export async function saveEmaAction(
 ): Promise<SaveEmaFormState> {
   const content = formData.get("content");
   const userName = formData.get("user_name");
-  if (typeof content !== "string" || typeof userName !== "string") {
+  // ベストバイは任意入力のため、未送信は空文字として扱う
+  const bestBuyDescription = formData.get("bestbuy_description") ?? "";
+  const bestBuyUrl = formData.get("bestbuy_url") ?? "";
+  if (
+    typeof content !== "string" ||
+    typeof userName !== "string" ||
+    typeof bestBuyDescription !== "string" ||
+    typeof bestBuyUrl !== "string"
+  ) {
     return { status: "error", message: "入力内容を読み取れませんでした", fieldErrors: {} };
   }
 
   try {
-    const result = await saveEma(await createEmaRepository(), { content, userName });
+    const result = await saveEma(await createEmaRepository(), {
+      content,
+      userName,
+      bestBuyDescription,
+      bestBuyUrl,
+    });
     if (!result.ok) {
-      const fieldErrors: { content?: string; userName?: string } = {};
+      const fieldErrors: { -readonly [field in keyof SaveEmaFieldErrors]?: string } = {};
       for (const error of result.errors) {
         if (error.field !== null) fieldErrors[error.field] = error.message;
       }

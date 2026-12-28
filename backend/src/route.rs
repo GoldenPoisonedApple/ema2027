@@ -1,4 +1,4 @@
-use crate::entities::ema::{CreateEmaRequest, EmaResponse};
+use crate::dtos::ema::{CreateEmaRequest, EmaResponse};
 use crate::entities::error::ErrorResponse;
 use crate::entities::health::{LivenessResponse, ReadinessResponse};
 use crate::handlers::{ema, health};
