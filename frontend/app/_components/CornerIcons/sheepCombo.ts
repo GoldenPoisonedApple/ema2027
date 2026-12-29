@@ -11,13 +11,13 @@ export const MAX_BUBBLES = 3;
 export const BUBBLE_BASE_DISPLAY_MS = 2_400;
 
 /** この文字数を超えると表示時間を延長する */
-const BUBBLE_LONG_TEXT_CHARS = 16;
+const BUBBLE_LONG_TEXT_CHARS = 10;
 
 /** 長文向けの追加表示時間（1 文字あたり ms） */
-const BUBBLE_EXTRA_MS_PER_CHAR = 50;
+const BUBBLE_EXTRA_MS_PER_CHAR = 60;
 
 /** 表示時間の上限（ms） */
-export const BUBBLE_MAX_DISPLAY_MS = 6_500;
+export const BUBBLE_MAX_DISPLAY_MS = 100_000;
 
 /** 文言の長さに応じて吹き出しの表示時間を決める */
 export function bubbleDisplayDurationMs(text: string): number {
