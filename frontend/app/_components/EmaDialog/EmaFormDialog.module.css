@@ -190,3 +190,58 @@
     letter-spacing: 0.1em;
   }
 }
+
+/*
+ * スマホの入力欄
+ * 絵馬本文と同じく、X のモバイル本文 15px に合わせる
+ * ラベルとカウンタは X の補助テキスト 13px 前後に合わせる
+ * textarea の高さは rows 属性が決めるため、min-height だけでなく height も指定して縦を詰める
+ */
+@media (max-width: 640px) {
+  .form {
+    gap: 0.9rem;
+  }
+
+  .label {
+    font-size: 0.8125rem;
+    letter-spacing: 0.1em;
+  }
+
+  .input {
+    padding: 0.5rem 0.7rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .textarea {
+    min-height: 7.25rem;
+    height: 7.25rem;
+  }
+
+  .textareaShort {
+    min-height: 5.75rem;
+    height: 5.75rem;
+  }
+
+  .primary,
+  .secondary,
+  .danger,
+  .dangerOutline {
+    font-size: 0.9375rem;
+  }
+
+  .confirmText {
+    font-size: 0.9375rem;
+  }
+
+  .alert,
+  .fieldError,
+  .caution {
+    font-size: 0.8125rem;
+    line-height: 1.6;
+  }
+
+  .counter {
+    font-size: 0.8125rem;
+  }
+}

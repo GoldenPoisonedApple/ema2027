@@ -64,3 +64,15 @@
     transition: none;
   }
 }
+
+@media (max-width: 640px) {
+  .lead {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .primary,
+  .secondary {
+    font-size: 0.9375rem;
+  }
+}
