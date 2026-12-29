@@ -1,8 +1,9 @@
 "use client";
 
-import { type ReactNode, createContext, use, useEffect, useRef, useState } from "react";
+import { type ReactNode, createContext, use, useCallback, useEffect, useRef, useState } from "react";
 import { classNames } from "../../_lib/classNames";
 import styles from "./EmaCard.module.css";
+import { FLIP_HINT_EVENT, HINT_FLIP_MS, HINT_HOLD_MS, settleFlipHint } from "./flipHint";
 
 type EmaFlipContextValue = {
   /** 一度でも裏返したか（裏面の内容を遅延取得するきっかけに使う） */
@@ -30,10 +31,27 @@ type Props = {
 export function EmaFlipper({ className, front, back }: Props) {
   const [isFlipped, setIsFlipped] = useState(false);
   const [hasFlipped, setHasFlipped] = useState(false);
+  const [isHinting, setIsHinting] = useState(false);
+  const articleRef = useRef<HTMLElement>(null);
   const frontButtonRef = useRef<HTMLButtonElement>(null);
   const backButtonRef = useRef<HTMLButtonElement>(null);
+  const hintTimersRef = useRef<number[]>([]);
+  const isHintingRef = useRef(false);
   // 操作した面は inert になりフォーカスが失われるため、表示された面のボタンへ移す
   const shouldMoveFocus = useRef(false);
+
+  const clearHintTimers = useCallback(() => {
+    for (const timerId of hintTimersRef.current) {
+      window.clearTimeout(timerId);
+    }
+    hintTimersRef.current = [];
+  }, []);
+
+  const stopHint = useCallback(() => {
+    clearHintTimers();
+    isHintingRef.current = false;
+    setIsHinting(false);
+  }, [clearHintTimers]);
 
   useEffect(() => {
     if (!shouldMoveFocus.current) return;
@@ -41,7 +59,50 @@ export function EmaFlipper({ className, front, back }: Props) {
     (isFlipped ? backButtonRef : frontButtonRef).current?.focus({ preventScroll: true });
   }, [isFlipped]);
 
+  const canFlip = back !== undefined;
+
+  useEffect(() => {
+    const article = articleRef.current;
+    if (article === null || !canFlip) return;
+
+    const playHint = () => {
+      stopHint();
+      isHintingRef.current = true;
+      setIsHinting(true);
+      // 案内の回転ではフォーカスを奪わない
+      shouldMoveFocus.current = false;
+      setHasFlipped(true);
+      setIsFlipped(true);
+
+      const restoreTimer = window.setTimeout(() => {
+        setIsFlipped(false);
+        const finishTimer = window.setTimeout(() => {
+          stopHint();
+        }, HINT_FLIP_MS);
+        hintTimersRef.current.push(finishTimer);
+      }, HINT_FLIP_MS + HINT_HOLD_MS);
+      hintTimersRef.current.push(restoreTimer);
+    };
+
+    article.addEventListener(FLIP_HINT_EVENT, playHint);
+    return () => {
+      article.removeEventListener(FLIP_HINT_EVENT, playHint);
+      if (isHintingRef.current) {
+        stopHint();
+        setIsFlipped(false);
+      } else {
+        clearHintTimers();
+      }
+    };
+  }, [canFlip, clearHintTimers, stopHint]);
+
   const flip = () => {
+    // 自分で裏返したあとは、案内の自動再生をしない
+    settleFlipHint();
+    // 案内の途中で触られたら、以降は閲覧者の操作に任せる
+    if (isHintingRef.current) {
+      stopHint();
+    }
     shouldMoveFocus.current = true;
     setIsFlipped((current) => !current);
     setHasFlipped(true);
@@ -59,7 +120,11 @@ export function EmaFlipper({ className, front, back }: Props) {
 
   return (
     <EmaFlipContext value={{ hasFlipped }}>
-      <article className={classNames(className, styles.flippable, isFlipped && styles.flipped)}>
+      <article
+        ref={articleRef}
+        className={classNames(className, styles.flippable, isFlipped && styles.flipped, isHinting && styles.hinting)}
+        data-flippable=""
+      >
         <div className={styles.inner}>
           <div className={classNames(styles.face, styles.front)} inert={isFlipped}>
             <button ref={frontButtonRef} type="button" className={styles.flipButton} onClick={flip}>

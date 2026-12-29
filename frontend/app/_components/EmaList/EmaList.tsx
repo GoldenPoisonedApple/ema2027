@@ -1,5 +1,6 @@
 import type { EmaCollection } from "@/src/domain/ema/EmaCollection";
 import { EmaCard } from "../EmaCard/EmaCard";
+import { FlipHint } from "../EmaCard/FlipHint";
 import { MyEmaCardTrigger } from "../EmaDialog/MyEmaCardTrigger";
 import styles from "./EmaList.module.css";
 
@@ -21,12 +22,14 @@ export function EmaList({ emas }: Props) {
   }
 
   return (
-    <ul className={styles.grid}>
-      {emas.toArray().map((ema) => (
-        <li key={ema.identity} className={styles.item}>
-          <EmaCard ema={ema} action={ema.canEdit() ? <MyEmaCardTrigger /> : undefined} />
-        </li>
-      ))}
-    </ul>
+    <FlipHint>
+      <ul className={styles.grid}>
+        {emas.toArray().map((ema) => (
+          <li key={ema.identity} className={styles.item}>
+            <EmaCard ema={ema} action={ema.canEdit() ? <MyEmaCardTrigger /> : undefined} />
+          </li>
+        ))}
+      </ul>
+    </FlipHint>
   );
 }

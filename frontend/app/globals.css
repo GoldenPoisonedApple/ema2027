@@ -70,6 +70,18 @@ textarea {
   outline-offset: 2px;
 }
 
+/*
+ * スマホの基準文字
+ * X（Twitter）のモバイル本文は 15px / 行送り 20px。明朝は同じ px でも面が大きく見えるため、
+ * サイズだけ 15px に寄せ、行送りは日本語向けに 1.6 を残す
+ */
+@media (max-width: 640px) {
+  body {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+}
+
 /* モーダル表示中は背面をスクロールさせない */
 html:has(dialog[open]) {
   overflow: hidden;

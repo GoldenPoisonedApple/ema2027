@@ -18,3 +18,10 @@
   letter-spacing: 0.1em;
   color: var(--color-ink-light);
 }
+
+@media (max-width: 640px) {
+  .empty {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+}

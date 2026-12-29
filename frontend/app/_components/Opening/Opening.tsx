@@ -7,7 +7,7 @@ import styles from "./Opening.module.css";
  */
 export function Opening() {
   return (
-    <div className={styles.opening} aria-hidden="true">
+    <div className={styles.opening} data-opening="" aria-hidden="true">
       <div className={styles.inner}>
         <span className={styles.rule} />
         <p className={styles.title}>絵馬</p>

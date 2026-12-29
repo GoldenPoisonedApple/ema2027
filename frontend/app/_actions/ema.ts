@@ -49,7 +49,7 @@ export async function saveEmaAction(
   return { status: "success" };
 }
 
-/** 自分の絵馬を取り下げる */
+/** 自分の絵馬を取り消す */
 export async function deleteEmaAction(): Promise<DeleteEmaResult> {
   try {
     await deleteMyEma(await createEmaRepository());

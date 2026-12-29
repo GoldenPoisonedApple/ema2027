@@ -128,4 +128,14 @@
   .text {
     font-size: 0.82rem;
   }
+
+  .policySection h3 {
+    font-size: 0.9375rem;
+  }
+
+  .policySection p,
+  .policySection li {
+    font-size: 0.8125rem;
+    line-height: 1.6;
+  }
 }

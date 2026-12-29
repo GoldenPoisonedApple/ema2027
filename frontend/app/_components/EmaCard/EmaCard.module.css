@@ -36,6 +36,11 @@
   transform: rotateY(180deg);
 }
 
+/* 初回案内の回転。通常操作より少しゆっくり回して、裏返ったことを追いやすくする */
+.hinting .inner {
+  transition-duration: 0.55s;
+}
+
 .face {
   position: relative;
   grid-area: 1 / 1;
@@ -228,5 +233,42 @@
 
   .flippable:hover {
     transform: none;
+  }
+}
+
+/*
+ * スマホの絵馬本文
+ * 一覧は X のタイムラインに相当するため、詳細画面の 17px ではなく本文 15px に合わせる
+ * 作者名は X の補助テキスト 13px に合わせる
+ * 文字を小さくした分、面の左右と本文下の余白も一段詰めて釣り合いを取る
+ */
+@media (max-width: 640px) {
+  .face {
+    padding: calc(var(--ema-roof) + 0.35rem) 1rem 0.7rem;
+  }
+
+  .content {
+    padding: 0.25rem 0.1rem 0.65rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    letter-spacing: 0.04em;
+  }
+
+  .bestBuyDescription {
+    padding-bottom: 0.6rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .meta {
+    padding-top: 0.5rem;
+  }
+
+  .author {
+    font-size: 0.8125rem;
+  }
+
+  .bestBuyHeading {
+    font-size: 0.8125rem;
   }
 }

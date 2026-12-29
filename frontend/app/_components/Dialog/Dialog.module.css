@@ -77,3 +77,28 @@
     animation: none;
   }
 }
+
+/* スマホの見出しは X の本文 15px に合わせ、字間だけ見出し用に残す */
+/* 画面の大半をダイアログが占めないよう、外周と内側の余白を詰める */
+@media (max-width: 640px) {
+  .dialog {
+    width: min(560px, calc(100vw - 1.25rem));
+  }
+
+  .panel {
+    max-height: calc(100dvh - 1.25rem);
+  }
+
+  .header {
+    padding: 0.9rem 1rem 0.75rem;
+  }
+
+  .title {
+    font-size: 0.9375rem;
+    letter-spacing: 0.12em;
+  }
+
+  .body {
+    padding: 1rem;
+  }
+}
