@@ -213,8 +213,8 @@ function EmaForm({ myDraft, onClose }: EmaFormProps) {
       <p className={styles.caution}>※ 全世界公開なので個人情報は書かない方がいいと思います</p>
 
       {isConfirmingDelete ? (
-        <div className={styles.confirm} role="group" aria-label="取り下げの確認">
-          <p className={styles.confirmText}>この絵馬を取り下げます。よろしいですか。</p>
+        <div className={styles.confirm} role="group" aria-label="取り消しの確認">
+          <p className={styles.confirmText}>この絵馬を取り消します。よろしいですか。</p>
           <div className={styles.actions}>
             <button
               type="button"
@@ -225,7 +225,7 @@ function EmaForm({ myDraft, onClose }: EmaFormProps) {
               やめる
             </button>
             <button type="button" className={styles.danger} onClick={handleDelete} disabled={isDeleting}>
-              {isDeleting ? "取り下げ中…" : "取り下げる"}
+              {isDeleting ? "取り消し中…" : "取り消す"}
             </button>
           </div>
         </div>
@@ -238,7 +238,7 @@ function EmaForm({ myDraft, onClose }: EmaFormProps) {
               onClick={() => setIsConfirmingDelete(true)}
               disabled={isBusy}
             >
-              取り下げる
+              取り消す
             </button>
           )}
           <button type="button" className={styles.secondary} onClick={onClose} disabled={isBusy}>

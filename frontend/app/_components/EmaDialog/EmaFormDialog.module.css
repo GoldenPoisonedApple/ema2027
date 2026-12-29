@@ -182,7 +182,7 @@
     letter-spacing: 0.1em;
   }
 
-  /* 取り下げるは 1 行目に単独で左寄せし、残りのボタンを 2 行目に並べる */
+  /* 取り消すは 1 行目に単独で左寄せし、残りのボタンを 2 行目に並べる */
   .pushLeft {
     grid-column: 1 / -1;
     justify-self: start;

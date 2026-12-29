@@ -62,7 +62,7 @@ export class Ema {
     return `${this.props.author.value}@${this.props.createdAt.toISOString()}`;
   }
 
-  /** 書き直し・取り下げは奉納者本人のみ可能 */
+  /** 書き直し・取り消すは奉納者本人のみ可能 */
   canEdit(): boolean {
     return this.props.isMine;
   }
