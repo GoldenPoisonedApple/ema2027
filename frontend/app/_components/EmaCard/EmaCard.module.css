@@ -36,6 +36,11 @@
   transform: rotateY(180deg);
 }
 
+/* 初回案内の回転。通常操作より少しゆっくり回して、裏返ったことを追いやすくする */
+.hinting .inner {
+  transition-duration: 0.55s;
+}
+
 .face {
   position: relative;
   grid-area: 1 / 1;
