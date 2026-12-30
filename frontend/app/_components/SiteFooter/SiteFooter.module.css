@@ -1,5 +1,7 @@
 .footer {
   margin-top: auto;
+  /* iOS Safari の flex-shrink 不具合で本文に重ならないよう縮めない */
+  flex-shrink: 0;
   color: var(--color-ink);
   border-top: 1px solid var(--color-line);
 }

@@ -1,8 +1,4 @@
 # ToDO
-twitter見れない
-とんでもなくなる
-https://www.pixiv.net/en/artworks/143406982
-
 
 自動リリース Webhookで受け取る方法があるらしい
 

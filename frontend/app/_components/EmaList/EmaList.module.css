@@ -8,6 +8,9 @@
 .item {
   break-inside: avoid;
   padding-bottom: 1.5rem;
+  /* iOS の段組みで 3D カードの高さが欠けると、はみ出した絵馬がフッターに重なり押せなくなる */
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
 }
 
 .empty {
