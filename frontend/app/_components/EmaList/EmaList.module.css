@@ -1,16 +1,24 @@
 .grid {
   list-style: none;
+  -webkit-column-width: var(--ema-card-width);
   column-width: var(--ema-card-width);
+  -webkit-column-gap: 1.5rem;
   column-gap: 1.5rem;
 }
 
-/* margin は段の先頭でずれるため、間隔は padding で取る */
+/*
+ * margin は段の先頭でずれるため、間隔は padding で取る
+ * iOS Safari は li のまま段組みすると列の高さを取りこぼし、絵馬がフッターへはみ出す
+ * inline-block にして箱として扱わせ、見た目の段組みは変えない
+ */
 .item {
+  display: inline-block;
+  width: 100%;
+  vertical-align: top;
+  -webkit-column-break-inside: avoid;
+  page-break-inside: avoid;
   break-inside: avoid;
   padding-bottom: 1.5rem;
-  /* iOS の段組みで 3D カードの高さが欠けると、はみ出した絵馬がフッターに重なり押せなくなる */
-  -webkit-transform: translateZ(0);
-  transform: translateZ(0);
 }
 
 .empty {

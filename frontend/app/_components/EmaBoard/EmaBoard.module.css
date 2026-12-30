@@ -20,11 +20,18 @@
 /* 読み込み中の仮カード */
 .skeletonGrid {
   list-style: none;
+  -webkit-column-width: var(--ema-card-width);
   column-width: var(--ema-card-width);
+  -webkit-column-gap: 1.5rem;
   column-gap: 1.5rem;
 }
 
 .skeletonItem {
+  display: inline-block;
+  width: 100%;
+  vertical-align: top;
+  -webkit-column-break-inside: avoid;
+  page-break-inside: avoid;
   break-inside: avoid;
   padding-bottom: 1.5rem;
 }

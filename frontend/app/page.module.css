@@ -2,8 +2,6 @@
   width: 100%;
   max-width: 1600px;
   margin: 0 auto;
-  /* iOS Safari は flex アイテムを内容より縮めることがあり、一覧がフッターに重なる */
-  flex-shrink: 0;
   /* 下部は固定の奉納ボタンに最後の絵馬が隠れないよう広めに取る */
   padding: 3rem 2rem 9rem;
 }
