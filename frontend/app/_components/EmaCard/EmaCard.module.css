@@ -4,8 +4,9 @@
  * 影も clip-path で切り取られるため、box-shadow ではなく要素全体への drop-shadow で落とす
  *
  * 裏返しは .inner を rotateY で回し、表裏の .face を背面非表示で重ねて実現する
- * filter や clip-path を回転する要素自身に付けると 3D が平面化されるため、
- * drop-shadow は外側の .card、五角形の層は各 .face に付ける
+ * filter / clip-path は grouping となり 3D を平面化するため、
+ * drop-shadow は 3D の葉である各 .face に付け、祖先の .card には付けない
+ * iOS Safari は接頭辞なしの backface-visibility だけでは背面を隠せないことがある
  */
 .card {
   --ema-roof: 44px;
@@ -20,7 +21,6 @@
   width: var(--ema-card-width);
   max-width: 100%;
   margin: 0 auto;
-  filter: drop-shadow(0 1px 1px rgba(42, 38, 34, 0.08)) drop-shadow(0 6px 10px rgba(42, 38, 34, 0.06));
   perspective: 1200px;
   transition: transform 0.25s ease;
 }
@@ -28,11 +28,13 @@
 /* 表裏を同じセルに重ね、高さは常に大きい方の面にそろえる（裏返してもカード全体の高さを変えない） */
 .inner {
   display: grid;
+  -webkit-transform-style: preserve-3d;
   transform-style: preserve-3d;
   transition: transform 0.38s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .flipped .inner {
+  -webkit-transform: rotateY(180deg);
   transform: rotateY(180deg);
 }
 
@@ -48,11 +50,18 @@
   flex-direction: column;
   min-width: 0;
   padding: calc(var(--ema-roof) + 0.5rem) 1.25rem 0.85rem;
+  /* 3D の葉。祖先に filter を置くと iOS で背面が隠れず、裏の文字がそのまま重なる */
+  filter: drop-shadow(0 1px 1px rgba(42, 38, 34, 0.08)) drop-shadow(0 6px 10px rgba(42, 38, 34, 0.06));
+  -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
+  /* 変換がない面は iOS で背面判定が安定しないため、表面にも 3D 変換を置く */
+  -webkit-transform: rotateY(0deg) translateZ(1px);
+  transform: rotateY(0deg) translateZ(1px);
 }
 
 .back {
-  transform: rotateY(180deg);
+  -webkit-transform: rotateY(180deg) translateZ(1px);
+  transform: rotateY(180deg) translateZ(1px);
 }
 
 .face::before,

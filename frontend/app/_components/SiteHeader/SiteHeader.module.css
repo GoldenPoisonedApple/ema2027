@@ -1,5 +1,7 @@
 /* ページ全体と同じ地色にし、奉納場所との境目は末尾の金罫で示す */
 .header {
+  /* iOS Safari の flex-shrink 不具合で後続と重ならないよう縮めない */
+  flex-shrink: 0;
   background: transparent;
 }
 
