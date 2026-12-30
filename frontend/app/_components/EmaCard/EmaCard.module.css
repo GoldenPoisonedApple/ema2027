@@ -46,6 +46,7 @@
   grid-area: 1 / 1;
   display: flex;
   flex-direction: column;
+  min-width: 0;
   padding: calc(var(--ema-roof) + 0.5rem) 1.25rem 0.85rem;
   backface-visibility: hidden;
 }
@@ -196,8 +197,12 @@
 .bestBuyLink {
   position: relative;
   z-index: 3;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   height: var(--ema-ogp-slot-height);
   margin-bottom: 0.25rem;
+  overflow: hidden;
 }
 
 /* 裏返せる絵馬 */

@@ -17,11 +17,25 @@ const FETCH_TIMEOUT_MS = 15_000;
 /** リダイレクト先も検査するため自前で追う。短縮 URL（amzn.asia など）は連鎖が長いことがある */
 const MAX_REDIRECTS = 10;
 /** ボット扱いで HTML を返さないサイト向け（Amazon など） */
+const BROWSER_USER_AGENT =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36";
+/**
+ * X（Twitter）は通常のブラウザ UA だと JS アプリの殻だけを返し、OGP を出さない
+ * クローラ向け UA だと投稿本文と画像のメタタグが載る
+ */
+const TWITTERBOT_USER_AGENT = "Twitterbot/1.0";
+const TWITTER_HOSTS: ReadonlySet<string> = new Set([
+  "x.com",
+  "www.x.com",
+  "mobile.x.com",
+  "twitter.com",
+  "www.twitter.com",
+  "mobile.twitter.com",
+]);
 const FETCH_HEADERS: Readonly<Record<string, string>> = {
   Accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8",
   "Accept-Language": "ja,en-US;q=0.9,en;q=0.8",
-  "User-Agent":
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
+  "User-Agent": BROWSER_USER_AGENT,
 };
 /** OGP は head 内にあるため、巨大なページは先頭だけ読めば足りる */
 const MAX_HTML_BYTES = 1024 * 1024;
@@ -65,6 +79,7 @@ async function fetchAndParse(url: string): Promise<Ogp | null> {
       return null;
     }
     const image =
+      extractTwitterMediaImage(html, pageUrl) ??
       meta.get("og:image") ??
       meta.get("og:image:secure_url") ??
       meta.get("og:image:url") ??
@@ -74,7 +89,10 @@ async function fetchAndParse(url: string): Promise<Ogp | null> {
     return {
       url: pageUrl,
       title,
-      description: meta.get("og:description") ?? meta.get("description") ?? null,
+      description:
+        emptyToNull(meta.get("og:description")) ??
+        emptyToNull(meta.get("twitter:description")) ??
+        emptyToNull(meta.get("description")),
       image: image !== undefined ? resolveUrl(image, pageUrl) : null,
       siteName: meta.get("og:site_name") ?? null,
     };
@@ -95,7 +113,7 @@ async function fetchPublic(url: string): Promise<{ readonly response: Response; 
       return null;
     }
     const response = await fetch(current, {
-      headers: FETCH_HEADERS,
+      headers: fetchHeadersFor(current),
       redirect: "manual",
       signal,
     });
@@ -107,6 +125,22 @@ async function fetchPublic(url: string): Promise<{ readonly response: Response; 
     current = new URL(location, current);
   }
   return null;
+}
+
+/** ホストに応じた取得ヘッダー。X だけクローラ UA にする */
+function fetchHeadersFor(url: URL): Readonly<Record<string, string>> {
+  if (!TWITTER_HOSTS.has(url.hostname.toLowerCase())) {
+    return FETCH_HEADERS;
+  }
+  return { ...FETCH_HEADERS, "User-Agent": TWITTERBOT_USER_AGENT };
+}
+
+/** 空のメタタグは未設定と同じ扱いにする */
+function emptyToNull(value: string | undefined): string | null {
+  if (value === undefined || value.length === 0) {
+    return null;
+  }
+  return value;
 }
 
 /** 本文を上限バイト数まで読み、残りは捨てる */
@@ -146,6 +180,36 @@ function extractMetaTags(html: string): Map<string, string> {
 function attributeOf(tag: string, name: string): string | null {
   const match = new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, "i").exec(tag);
   return match === null ? null : (match[1] ?? match[2] ?? null);
+}
+
+/**
+ * X の複数画像投稿は og:image が合成プレビューになり、カード枠ではほぼ見えない
+ * HTML に含まれる先頭の投稿画像を 1 枚使う
+ */
+function extractTwitterMediaImage(html: string, pageUrl: string): string | undefined {
+  let hostname: string;
+  try {
+    hostname = new URL(pageUrl).hostname.toLowerCase();
+  } catch {
+    return undefined;
+  }
+  if (!TWITTER_HOSTS.has(hostname)) {
+    return undefined;
+  }
+  const match = /https:\/\/pbs\.twimg\.com\/media\/[A-Za-z0-9_-]+(?:\?[^"'\\\s]*)?/i.exec(html);
+  if (match === null) {
+    return undefined;
+  }
+  try {
+    const imageUrl = new URL(decodeEntities(match[0]));
+    if (!imageUrl.searchParams.has("format")) {
+      imageUrl.searchParams.set("format", "jpg");
+    }
+    imageUrl.searchParams.set("name", "large");
+    return imageUrl.toString();
+  } catch {
+    return undefined;
+  }
 }
 
 /**
