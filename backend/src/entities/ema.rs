@@ -3,7 +3,7 @@ use time::OffsetDateTime;
 use uuid::Uuid;
 
 pub const MAX_USER_NAME_LENGTH: usize = 20;
-pub const MAX_CONTENT_LENGTH: usize = 50;
+pub const MAX_CONTENT_LENGTH: usize = 100;
 pub const MAX_BEST_BUY_URL_LENGTH: usize = 2048;
 pub const MAX_BEST_BUY_DESCRIPTION_LENGTH: usize = 140;
 
